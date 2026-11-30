@@ -33,8 +33,18 @@ and nothing else. The infrastructure repository makes it in `den/secrets`.
 
 Renovate bumps the `Image=` tag after a keyforge-data release. To change it
 by hand, edit the tag in
-`mgmt/user/files/containers/systemd/keyforge-data.container`, bump the
-quadlets sentinel, and run `den apply`.
+`mgmt/user/files/containers/systemd/keyforge-data.container` and bump the
+quadlets sentinel. den-reconcile applies a push to main.
+
+A change to the quadlet file alone, without a sentinel bump, takes effect
+only at the next daemon reload. That restarts only the crawler:
+
+```bash
+ssh den "systemctl --user daemon-reload && systemctl --user restart keyforge-data"
+```
+
+A sentinel bump runs the quadlets script, which restarts every quadlet on
+den, Paseo too.
 
 ## Watch the crawl
 

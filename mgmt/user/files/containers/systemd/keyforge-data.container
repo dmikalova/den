@@ -28,6 +28,10 @@ EnvironmentFile=/run/den-env/keyforge-data.env
 # pages the deck crawl does not read again.
 Exec=crawl-decks -crawl decks -seed sets-20261126 -push gs://mklv-keyforge-cards/raw/mv
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+# podman waits 10 s by default and then kills the container. The crawl saves
+# its state and makes a last copy to the bucket after a stop, which takes
+# longer.
+StopTimeout=300
 
 [Service]
 Restart=always
