@@ -1139,13 +1139,15 @@ file "/etc/systemd/system/den-user-env.service" {
 # repo is there. A missing key fails here, which is where it is easy to see.
 # Bump the version for a unit change or a new key. The user layer can restart
 # the quadlets before this writes the env files, so this restarts the running
-# apps after it writes them.
-exec "den-user-env-units-v6" {
+# apps after it writes them. try-restart fails on a unit that does not
+# exist yet, so list only the units of the quadlets that exist. quadlets.sh
+# starts keyforge-data-index after the env file is there.
+exec "den-user-env-units-v7" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service && systemctl --user --machine=dmikalova@.host try-restart paseo.service paseo-work.service keyforge-data.service keyforge-data-index.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v6",
+	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service && systemctl --user --machine=dmikalova@.host try-restart paseo.service paseo-work.service keyforge-data.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v7",
 	shell => "/bin/bash",
-	creates => "/var/lib/den/den-user-env-units-v6",
+	creates => "/var/lib/den/den-user-env-units-v7",
 
 	Depend => File["/etc/systemd/system/den-user-env.service"],
 }
@@ -1162,7 +1164,7 @@ exec "vpn-dirs-v2" {
 	shell => "/bin/bash",
 	creates => "/var/lib/den/vpn-dirs-v2",
 
-	Depend => Exec["den-user-env-units-v6"],
+	Depend => Exec["den-user-env-units-v7"],
 }
 
 # The ground under the keyforge-data deck crawler. The raw store is on
