@@ -56,7 +56,10 @@ Logs: `journalctl --user -u keyforge-data-index`.
 - The pace adapts. It starts at one request each 10 seconds. After 50
   requests without a throttle it gets 250 ms faster, down to 3 seconds. A
   throttle makes it a quarter slower, and the pace that got the throttle
-  stays a floor for 6 hours. A restart starts at 10 seconds again. Watch
+  stays a floor for 6 hours. A throttle soon after the last one doubles
+  the hold (up to 7 days) and the margin (up to 4 seconds), so a pace that
+  keeps getting throttled gets harder to reach. A restart starts at 10
+  seconds again. Watch
   it with `journalctl --user -u keyforge-data | grep -E "msg=(pace|throttled)"`.
 
 ## Update the image
