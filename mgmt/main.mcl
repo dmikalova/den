@@ -1164,3 +1164,16 @@ exec "vpn-dirs-v2" {
 
 	Depend => Exec["den-user-env-units-v4"],
 }
+
+# The ground under the keyforge-data deck crawler. The raw store is on
+# /srv/appdata, which is backed up. The kfdata binary is on /srv/cache. The
+# user layer has the quadlet. See docs/keyforge-data.md.
+exec "keyforge-data-dirs-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "install -d -o dmikalova -g dmikalova -m 0755 /srv/appdata/keyforge-data /srv/appdata/keyforge-data/raw /srv/cache/keyforge-data /srv/cache/keyforge-data/bin && touch /var/lib/den/keyforge-data-dirs-v1",
+	shell => "/bin/bash",
+	creates => "/var/lib/den/keyforge-data-dirs-v1",
+
+	Depend => Exec["vpn-dirs-v2"],
+}

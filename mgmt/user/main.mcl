@@ -262,14 +262,23 @@ file "/mnt/storage/music/" {
 	Depend => File["/mnt/storage/downloads/soulseek/.incomplete/"],
 }
 
-exec "quadlets-v20" {
+# The Master Vault deck crawler of keyforge-data. See docs/keyforge-data.md.
+file "/home/dmikalova/.config/containers/systemd/keyforge-data.container" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/keyforge-data.container"),
+	mode => "0644",
+
+	Depend => File["/mnt/storage/music/"],
+}
+
+exec "quadlets-v21" {
     # Three tries, then report. An exec that cannot succeed will never
     # succeed, and the default is to retry it until the unit times out.
     Meta:retry => 3,
     Meta:delay => 15000,
     cmd => deploy.readfile("/files/scripts/quadlets.sh"),
     shell => "/bin/bash",
-    creates => "/home/dmikalova/.local/state/den/quadlets-v20",
+    creates => "/home/dmikalova/.local/state/den/quadlets-v21",
 
-	Depend => File["/mnt/storage/music/"],
+	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data.container"],
 }

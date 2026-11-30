@@ -1,0 +1,36 @@
+[Unit]
+Description=keyforge-data, the Master Vault deck crawler
+# The raw store is on /srv/appdata and the binary is on /srv/cache. A missing
+# bind source would be made as an empty directory, and the crawl would start
+# over with no state.
+RequiresMountsFor=/srv/appdata /srv/cache
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=keyforge-data
+# Pinned. The image only gives the binary a root file system with CA
+# certificates. The binary is static (CGO_ENABLED=0).
+Image=docker.io/library/alpine:3.22.2
+# The raw store: the deck shards, the linked objects and the crawl manifests.
+# It is the source of truth, so it is backed up. It is also copied to
+# gs://mklv-keyforge-cards/raw/mv.
+Volume=/srv/appdata/keyforge-data/raw:/data/raw
+# The kfdata binary, built from github.com/dmikalova/keyforge-data. den can
+# build it again.
+Volume=/srv/cache/keyforge-data/bin:/app:ro
+# The crawl saves its state after each page, and a restart continues it.
+# -seed names the set crawl whose pages the deck crawl does not read again.
+Exec=/app/kfdata -root /data/raw crawl-decks -crawl decks -seed sets-20261126
+
+[Service]
+Restart=always
+# A Master Vault block lasts hours, and the client waits inside the process,
+# so a restart is only for a crash. Wait before a restart so a crash loop
+# does not send requests.
+RestartSec=60
+# The stop cancels the request in flight, and the crawl saves its state.
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target
