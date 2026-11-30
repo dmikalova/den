@@ -271,14 +271,23 @@ file "/home/dmikalova/.config/containers/systemd/keyforge-data.container" {
 	Depend => File["/mnt/storage/music/"],
 }
 
-exec "quadlets-v22" {
+# The hourly deck index build of keyforge-data. See docs/keyforge-data.md.
+file "/home/dmikalova/.config/containers/systemd/keyforge-data-index.container" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/keyforge-data-index.container"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data.container"],
+}
+
+exec "quadlets-v23" {
     # Three tries, then report. An exec that cannot succeed will never
     # succeed, and the default is to retry it until the unit times out.
     Meta:retry => 3,
     Meta:delay => 15000,
     cmd => deploy.readfile("/files/scripts/quadlets.sh"),
     shell => "/bin/bash",
-    creates => "/home/dmikalova/.local/state/den/quadlets-v22",
+    creates => "/home/dmikalova/.local/state/den/quadlets-v23",
 
-	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data.container"],
+	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-index.container"],
 }

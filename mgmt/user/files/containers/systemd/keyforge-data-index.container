@@ -1,0 +1,32 @@
+[Unit]
+Description=keyforge-data build-index, the hourly deck catalog snapshot
+# The raw store is on /srv/appdata. The build only reads it.
+RequiresMountsFor=/srv/appdata
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=keyforge-data-index
+# Pinned, with the same tag as keyforge-data.container. Renovate bumps both.
+Image=ghcr.io/dmikalova/keyforge-data:1.38.0
+# The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
+# as in keyforge-data.container.
+UserNS=keep-id:uid=65532,gid=65532
+# The raw store, read-only. The crawler is the only writer.
+Volume=/srv/appdata/keyforge-data/raw:/data/raw:ro
+# The same env file as the crawler: KFDATA_GCP_CREDENTIALS, the key of the
+# keyforge-data-den service account, and KFDATA_DATABASE_URL, the
+# keyforge_data role. den-user-env.service writes it from the secrets path.
+EnvironmentFile=/run/den-env/keyforge-data.env
+# Build the deck index from every crawl every hour, and publish it to the
+# private bucket that decks.keyforge.cards reads (ADR 0009 in keyforge-data).
+# A failed build is logged, and the next one tries again.
+Exec=build-index -out gs://mklv-keyforge-data/decks/index -every 1h
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+
+[Service]
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=default.target

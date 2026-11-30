@@ -13,13 +13,36 @@ the new decks.
 | Path                             | Holds                                    |
 | -------------------------------- | ---------------------------------------- |
 | `/srv/appdata/keyforge-data/raw` | the raw store: deck shards and manifests |
-| `/run/den-env/keyforge-data.env` | `KFDATA_GCP_CREDENTIALS`, the bucket key |
+| `/run/den-env/keyforge-data.env` | the bucket key and the database URL      |
 
 The raw store is the source of truth, so it is on `/srv/appdata`, which is
 backed up. The crawl also copies it to `gs://mklv-keyforge-cards/raw/mv`
 every hour, and when it stops. The key is for the `keyforge-data-den`
 service account. It can write objects in the `mklv-keyforge-cards` bucket
 and nothing else. The infrastructure repository makes it in `den/secrets`.
+
+## The deck index
+
+The `keyforge-data-index` quadlet runs `kfdata build-index -every 1h` on the
+same image (ADR 0009 in keyforge-data). Each hour it builds the deck catalog
+from every crawl in the raw store, which it mounts read-only, and publishes
+it to `gs://mklv-keyforge-data/decks/index`. decks.keyforge.cards loads that
+snapshot at boot.
+
+The crawler also writes each new deck to the `deck_delta` table, so the site
+shows it before the next snapshot. It reads the `deck_refresh` queue between
+the feed pages: the decks that people ask for on the site go first. Both use
+`KFDATA_DATABASE_URL`, the `keyforge_data` role in Supabase. Without the
+database the crawl goes on, and only the hourly snapshot has the new decks.
+
+The env file has two values:
+
+- `KFDATA_GCP_CREDENTIALS`: the key of the `keyforge-data-den` service
+  account. It can write objects in the `mklv-keyforge-cards` and
+  `mklv-keyforge-data` buckets.
+- `KFDATA_DATABASE_URL`: the session pooler URL of the `keyforge_data` role.
+
+Logs: `journalctl --user -u keyforge-data-index`.
 
 ## Rules
 
