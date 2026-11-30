@@ -64,16 +64,15 @@ else
   echo "quadlets: /run/den-env/gluetun.env is missing; the vpn pod starts at the next boot" >&2
 fi
 
-# The deck crawler runs the kfdata binary from /srv/cache/keyforge-data/bin.
-# den does not build it (see docs/keyforge-data.md), so a new install has no
-# binary until it is copied there.
-if [ -x /srv/cache/keyforge-data/bin/kfdata ]; then
+# The deck crawler reads its bucket key from an env file that den-user-env.service
+# writes. Until that file exists, there is nothing to start.
+if [ -f /run/den-env/keyforge-data.env ]; then
   systemctl --user reset-failed keyforge-data.service || true
   systemctl --user restart keyforge-data.service
 else
-  echo "quadlets: /srv/cache/keyforge-data/bin/kfdata is missing; keyforge-data does not start" >&2
+  echo "quadlets: /run/den-env/keyforge-data.env is missing; keyforge-data starts at the next boot" >&2
 fi
 
 mkdir -p "${HOME}/.local/state/den"
 rm -f "${HOME}"/.local/state/den/quadlets-v*
-touch "${HOME}/.local/state/den/quadlets-v21"
+touch "${HOME}/.local/state/den/quadlets-v22"

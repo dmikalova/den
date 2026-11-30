@@ -28,6 +28,9 @@ LoadCredential=paseo.PASEO_SETUP_SIGNING_KEY:/run/den/secrets/DMIKALOVA_SSH_KEY
 LoadCredential=paseo.PASEO_SETUP_SIGNING_KEY_PASSPHRASE:/run/den/secrets/DMIKALOVA_SSH_KEY_PASSPHRASE
 LoadCredential=paseo-work.PASEO_SETUP_SIGNING_KEY:/run/den/secrets/DMIKALOVA_SSH_KEY
 LoadCredential=paseo-work.PASEO_SETUP_SIGNING_KEY_PASSPHRASE:/run/den/secrets/DMIKALOVA_SSH_KEY_PASSPHRASE
+# The service account key of the keyforge-data deck crawler, which writes its
+# raw store to the keyforge-cards bucket. It is one line of JSON.
+LoadCredential=keyforge-data.KFDATA_GCP_CREDENTIALS:/run/den/secrets/KEYFORGE_DATA_GCP_KEY
 
 # tmpfs, so the files never reach the disk. The directory is readable, and
 # each file is 0600 and owned by the user that runs the app.

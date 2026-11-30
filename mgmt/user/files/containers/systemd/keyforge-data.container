@@ -1,27 +1,33 @@
 [Unit]
 Description=keyforge-data, the Master Vault deck crawler
-# The raw store is on /srv/appdata and the binary is on /srv/cache. A missing
-# bind source would be made as an empty directory, and the crawl would start
-# over with no state.
-RequiresMountsFor=/srv/appdata /srv/cache
+# The raw store is on /srv/appdata. A missing bind source would be made as an
+# empty directory, and the crawl would start over with no state.
+RequiresMountsFor=/srv/appdata
 After=network-online.target
 Wants=network-online.target
 
 [Container]
 ContainerName=keyforge-data
-# Pinned. The image only gives the binary a root file system with CA
-# certificates. The binary is static (CGO_ENABLED=0).
-Image=docker.io/library/alpine:3.22.2
+# Pinned. Renovate bumps it after the keyforge-data repo releases a new image.
+# The same image can run on Cloud Run as data.keyforge.cards (ADR 0006 in
+# that repo).
+Image=ghcr.io/dmikalova/keyforge-data:1.32.1
+# The image user nonroot is UID 65532. keep-id maps dmikalova to that UID, so
+# the process needs no root, and the raw store stays owned by dmikalova on
+# den. This overrides the shared hardening, as Paseo does.
+UserNS=keep-id:uid=65532,gid=65532
 # The raw store: the deck shards, the linked objects and the crawl manifests.
-# It is the source of truth, so it is backed up. It is also copied to
-# gs://mklv-keyforge-cards/raw/mv.
+# It is the source of truth, so it is backed up. The crawl also copies it to
+# the bucket every hour.
 Volume=/srv/appdata/keyforge-data/raw:/data/raw
-# The kfdata binary, built from github.com/dmikalova/keyforge-data. den can
-# build it again.
-Volume=/srv/cache/keyforge-data/bin:/app:ro
-# The crawl saves its state after each page, and a restart continues it.
-# -seed names the set crawl whose pages the deck crawl does not read again.
-Exec=/app/kfdata -root /data/raw crawl-decks -crawl decks -seed sets-20261126
+# KFDATA_GCP_CREDENTIALS, the key of the keyforge-data-den service account.
+# den-user-env.service writes this file from the secrets path.
+EnvironmentFile=/run/den-env/keyforge-data.env
+# The image entrypoint is kfdata -root /data/raw. The crawl saves its state
+# after each page, and a restart continues it. -seed names the set crawl whose
+# pages the deck crawl does not read again.
+Exec=crawl-decks -crawl decks -seed sets-20261126 -push gs://mklv-keyforge-cards/raw/mv
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
 [Service]
 Restart=always
@@ -29,8 +35,9 @@ Restart=always
 # so a restart is only for a crash. Wait before a restart so a crash loop
 # does not send requests.
 RestartSec=60
-# The stop cancels the request in flight, and the crawl saves its state.
-TimeoutStopSec=120
+# The stop cancels the request in flight, the crawl saves its state, and the
+# last copy to the bucket runs.
+TimeoutStopSec=360
 
 [Install]
 WantedBy=default.target

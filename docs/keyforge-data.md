@@ -6,16 +6,20 @@ deck of the Master Vault feed into the raw store, and then it reads the new
 decks every 10 minutes. The design is ADR 0003 in that repository.
 
 den runs the crawl because a Cloud Run instance that runs all the time costs
-about $50 a month. After the full crawl, data.keyforge.cards can read the new
-decks.
+about $50 a month. The image is `ghcr.io/dmikalova/keyforge-data`. After the
+full crawl, data.keyforge.cards on Cloud Run can run the same image and read
+the new decks.
 
-| Path                                | Holds                                    |
-| ----------------------------------- | ---------------------------------------- |
-| `/srv/appdata/keyforge-data/raw`    | the raw store: deck shards and manifests |
-| `/srv/cache/keyforge-data/bin`      | the `kfdata` binary                      |
+| Path                             | Holds                                    |
+| -------------------------------- | ---------------------------------------- |
+| `/srv/appdata/keyforge-data/raw` | the raw store: deck shards and manifests |
+| `/run/den-env/keyforge-data.env` | `KFDATA_GCP_CREDENTIALS`, the bucket key |
 
 The raw store is the source of truth, so it is on `/srv/appdata`, which is
-backed up. It is also copied to `gs://mklv-keyforge-cards/raw/mv`.
+backed up. The crawl also copies it to `gs://mklv-keyforge-cards/raw/mv`
+every hour, and when it stops. The key is for the `keyforge-data-den`
+service account. It can write objects in the `mklv-keyforge-cards` bucket
+and nothing else. The infrastructure repository makes it in `den/secrets`.
 
 ## Rules
 
@@ -25,20 +29,15 @@ backed up. It is also copied to `gs://mklv-keyforge-cards/raw/mv`.
 - The crawl saves its state after each page. A stop or a restart continues
   it.
 
-## Install or update the binary
+## Update the image
 
-den does not build the binary. Build it in the keyforge-data repository and
-copy it to den:
-
-```bash
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o tmp/kfdata-linux ./cmd/kfdata
-rsync -a tmp/kfdata-linux den:/srv/cache/keyforge-data/bin/kfdata
-ssh den systemctl --user restart keyforge-data.service
-```
+Renovate bumps the `Image=` tag after a keyforge-data release. To change it
+by hand, edit the tag in
+`mgmt/user/files/containers/systemd/keyforge-data.container`, bump the
+quadlets sentinel, and run `den apply`.
 
 ## Watch the crawl
 
 ```bash
 ssh den journalctl --user -u keyforge-data -f
-ssh den /srv/cache/keyforge-data/bin/kfdata -root /srv/appdata/keyforge-data/raw status -crawl decks
 ```
