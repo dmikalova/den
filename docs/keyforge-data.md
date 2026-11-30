@@ -47,17 +47,25 @@ Logs: `journalctl --user -u keyforge-data-index`.
 ## Rules
 
 - Run one Master Vault client. Do not run a crawl on another host while this
-  one runs. Master Vault blocks a client for hours after about 2,000 pages,
-  and a second client gets blocked too.
+  one runs. Master Vault limits the request rate per client. A client that
+  goes too fast can be blocked for hours, and a second client shares the
+  limit. On 2026-11-30 the crawl read about 4,000 pages in 14 hours at one
+  page each 12.5 seconds with one throttle.
 - The crawl saves its state after each page. A stop or a restart continues
   it.
+- The pace adapts. It starts at one request each 10 seconds. After 50
+  requests without a throttle it gets 250 ms faster, down to 3 seconds. A
+  throttle makes it a quarter slower, and the pace that got the throttle
+  stays a floor for 6 hours. A restart starts at 10 seconds again. Watch
+  it with `journalctl --user -u keyforge-data | grep -E "msg=(pace|throttled)"`.
 
 ## Update the image
 
 Renovate bumps the `Image=` tag after a keyforge-data release. To change it
 by hand, edit the tag in
-`mgmt/user/files/containers/systemd/keyforge-data.container` and bump the
-quadlets sentinel. den-reconcile applies a push to main.
+`mgmt/user/files/containers/systemd/keyforge-data.container` and
+`keyforge-data-index.container`, and bump the quadlets sentinel.
+den-reconcile applies a push to main.
 
 A change to the quadlet file alone, without a sentinel bump, takes effect
 only at the next daemon reload. That restarts only the crawler:
