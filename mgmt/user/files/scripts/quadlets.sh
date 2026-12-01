@@ -77,4 +77,4 @@ fi
 
 mkdir -p "${HOME}/.local/state/den"
 rm -f "${HOME}"/.local/state/den/quadlets-v*
-touch "${HOME}/.local/state/den/quadlets-v27"
+touch "${HOME}/.local/state/den/quadlets-v28"
