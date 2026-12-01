@@ -58,9 +58,11 @@ Logs: `journalctl --user -u keyforge-data-index`.
   throttle makes it a quarter slower, and the pace that got the throttle
   stays a floor for 6 hours. A throttle soon after the last one doubles
   the hold (up to 7 days) and the margin (up to 4 seconds), so a pace that
-  keeps getting throttled gets harder to reach. A restart starts at 10
-  seconds again. Watch
-  it with `journalctl --user -u keyforge-data | grep -E "msg=(pace|throttled)"`.
+  keeps getting throttled gets harder to reach.
+- The crawler saves what the pacer learned in `raw/pacer.json` after each
+  change of the pace. A restart continues at that pace, floor, and strikes.
+  With no file, it starts at 10 seconds. Watch it with
+  `journalctl --user -u keyforge-data | grep -E "msg=(pace|throttled)"`.
 
 ## Update the image
 

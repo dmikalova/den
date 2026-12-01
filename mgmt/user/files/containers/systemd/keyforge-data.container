@@ -11,7 +11,7 @@ ContainerName=keyforge-data
 # Pinned. Renovate bumps it after the keyforge-data repo releases a new image.
 # The same image can run on Cloud Run as data.keyforge.cards (ADR 0006 in
 # that repo).
-Image=ghcr.io/dmikalova/keyforge-data:1.46.1
+Image=ghcr.io/dmikalova/keyforge-data:1.48.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID, so
 # the process needs no root, and the raw store stays owned by dmikalova on
 # den. This overrides the shared hardening, as Paseo does.
