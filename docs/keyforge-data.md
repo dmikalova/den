@@ -44,6 +44,27 @@ The env file has two values:
 
 Logs: `journalctl --user -u keyforge-data-index`.
 
+### The deck dump
+
+On 2026-12-01 the raw store got the crawl `dump-20261118`: 3,623,466 decks
+from a friend's crawler dump (keyforge-data ADR 0009). It was a one-off
+import with the same image and user mapping as the crawler:
+
+```sh
+systemd-run --user --unit=kfdata-import-dump --collect podman run --rm \
+  --userns keep-id:uid=65532,gid=65532 \
+  -v /srv/appdata/keyforge-data/raw:/data/raw \
+  -v /srv/appdata/keyforge-data/import:/import:ro \
+  ghcr.io/dmikalova/keyforge-data:1.53.0 \
+  import-dump -db /import/keyforge.db -crawl dump-20261118
+```
+
+The dump file is in `/srv/appdata/keyforge-data/import`, outside the raw
+store, so the push does not copy it. The crawler does not read the dump
+crawl. The index build reads it, and our own fetch of a deck replaces its
+dump record. The build of 3.6M decks takes a few minutes, with a live heap
+of about 7.3 GB, and the snapshot is about 560 MB.
+
 ## Rules
 
 - Run one Master Vault client. Do not run a crawl on another host while this

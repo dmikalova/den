@@ -8,7 +8,7 @@ Wants=network-online.target
 [Container]
 ContainerName=keyforge-data-index
 # Pinned, with the same tag as keyforge-data.container. Renovate bumps both.
-Image=ghcr.io/dmikalova/keyforge-data:1.48.0
+Image=ghcr.io/dmikalova/keyforge-data:1.53.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
 # as in keyforge-data.container.
 UserNS=keep-id:uid=65532,gid=65532
@@ -18,6 +18,10 @@ Volume=/srv/appdata/keyforge-data/raw:/data/raw:ro
 # keyforge-data-den service account, and KFDATA_DATABASE_URL, the
 # keyforge_data role. den-user-env.service writes it from the secrets path.
 EnvironmentFile=/run/den-env/keyforge-data.env
+# The build of 3.6M decks (with the deck dump) has a live heap of about
+# 7.3 GB. The limit makes the garbage collector run before the heap grows
+# to twice that.
+Environment=GOMEMLIMIT=12GiB
 # Build the deck index from every crawl every hour, and publish it to the
 # private bucket that decks.keyforge.cards reads (ADR 0009 in keyforge-data).
 # A failed build is logged, and the next one tries again.
