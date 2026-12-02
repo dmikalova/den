@@ -493,6 +493,23 @@ file "/etc/systemd/system/nvidia-persistenced.service.d/10-den-wait-driver.conf"
 	Depend => File["/etc/systemd/system/nvidia-persistenced.service.d/"],
 }
 
+# Unattended driver upgrades leave the old kernel module loaded, because den
+# does not reboot on its own. The apt hook reloads the module and the GPU
+# containers after an upgrade.
+file "/usr/local/bin/den-nvidia-reload" {
+	state => "exists",
+	content => deploy.readfile("/files/usr/local/bin/den-nvidia-reload"),
+	mode => "0755",
+}
+
+file "/etc/apt/apt.conf.d/80den-nvidia-reload" {
+	state => "exists",
+	content => deploy.readfile("/files/etc/apt/apt.conf.d/80den-nvidia-reload"),
+	mode => "0644",
+
+	Depend => File["/usr/local/bin/den-nvidia-reload"],
+}
+
 exec "nvidia-container-v1" {
 	Meta:retry => 3,
 	Meta:delay => 15000,

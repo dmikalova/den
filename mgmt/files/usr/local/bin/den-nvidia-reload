@@ -1,0 +1,51 @@
+#!/bin/bash
+# den-nvidia-reload loads a new NVIDIA kernel module after an unattended
+# driver upgrade. Apt runs it after each dpkg run (80den-nvidia-reload).
+#
+# unattended-upgrades upgrades the driver packages, and den does not reboot
+# on its own (52den-unattended). The libraries are then newer than the loaded
+# module: NVML fails with "Driver/library version mismatch", the persistence
+# daemon stops, the CDI spec names libraries that are gone, and every GPU
+# container fails to start. On 2026-12-02 this stopped ollama, and the failed
+# ollama stopped each converge of den.
+#
+# When the loaded module is older than the installed one, this stops the GPU
+# containers, reloads the module, regenerates the CDI spec, and starts them
+# again. If the module is still in use, the new driver waits for the next
+# boot. It does nothing when the versions match.
+set -uo pipefail
+
+user=dmikalova
+gpu_units=(ollama.service)
+
+log() {
+  echo "den-nvidia-reload: $*" >&2
+  echo "$*" | systemd-cat -t den-nvidia-reload
+}
+
+loaded=$(awk '/NVRM version/ {
+  for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+\.[0-9]+(\.[0-9]+)?$/) { print $i; exit }
+}' /proc/driver/nvidia/version 2>/dev/null)
+installed=$(modinfo -F version nvidia 2>/dev/null)
+
+if [[ -z "$loaded" || -z "$installed" || "$loaded" == "$installed" ]]; then
+  exit 0
+fi
+
+log "the loaded module is $loaded, the installed one is $installed: reloading"
+systemctl --user --machine="${user}@" stop "${gpu_units[@]}" || true
+systemctl stop nvidia-persistenced.service || true
+
+if ! modprobe -r nvidia_uvm nvidia_drm nvidia_modeset nvidia; then
+  log "nvidia is in use: the new driver loads at the next boot"
+  systemctl start nvidia-persistenced.service || true
+  systemctl --user --machine="${user}@" start "${gpu_units[@]}" || true
+  exit 0
+fi
+
+modprobe nvidia && modprobe nvidia_uvm && modprobe nvidia_modeset && modprobe nvidia_drm
+systemctl restart nvidia-cdi-refresh.service
+systemctl start nvidia-persistenced.service
+systemctl --user --machine="${user}@" reset-failed "${gpu_units[@]}" || true
+systemctl --user --machine="${user}@" start "${gpu_units[@]}"
+log "nvidia $installed is loaded"

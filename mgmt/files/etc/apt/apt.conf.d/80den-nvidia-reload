@@ -1,0 +1,4 @@
+// After each dpkg run, load a new NVIDIA kernel module if an upgrade
+// installed one. See /usr/local/bin/den-nvidia-reload. It does nothing when
+// the loaded module is current, and a failure never fails the apt run.
+DPkg::Post-Invoke { "/usr/local/bin/den-nvidia-reload || true"; };
