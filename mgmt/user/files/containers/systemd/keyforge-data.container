@@ -11,7 +11,7 @@ ContainerName=keyforge-data
 # Pinned. Renovate bumps it after the keyforge-data repo releases a new image.
 # The same image can run on Cloud Run as data.keyforge.cards (ADR 0006 in
 # that repo).
-Image=ghcr.io/dmikalova/keyforge-data:1.61.1
+Image=ghcr.io/dmikalova/keyforge-data:1.62.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID, so
 # the process needs no root, and the raw store stays owned by dmikalova on
 # den. This overrides the shared hardening, as Paseo does.
@@ -23,6 +23,9 @@ Volume=/srv/appdata/keyforge-data/raw:/data/raw
 # KFDATA_GCP_CREDENTIALS, the key of the keyforge-data-den service account.
 # den-user-env.service writes this file from the secrets path.
 EnvironmentFile=/run/den-env/keyforge-data.env
+# The fastest pace of the Master Vault client. The pacer never probes below
+# it. On 2026-12-02 a pace of about 13 seconds got a block of 5 hours.
+Environment=KFDATA_MIN_PACE=15s
 # The image entrypoint is kfdata -root /data/raw. The crawl saves its state
 # after each page, and a restart continues it. -seed names the set crawl whose
 # pages the deck crawl does not read again.
