@@ -11,7 +11,7 @@ ContainerName=keyforge-data
 # Pinned. Renovate bumps it after the keyforge-data repo releases a new image.
 # The same image can run on Cloud Run as data.keyforge.cards (ADR 0006 in
 # that repo).
-Image=ghcr.io/dmikalova/keyforge-data:1.54.0
+Image=ghcr.io/dmikalova/keyforge-data:1.61.1
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID, so
 # the process needs no root, and the raw store stays owned by dmikalova on
 # den. This overrides the shared hardening, as Paseo does.
@@ -26,7 +26,9 @@ EnvironmentFile=/run/den-env/keyforge-data.env
 # The image entrypoint is kfdata -root /data/raw. The crawl saves its state
 # after each page, and a restart continues it. -seed names the set crawl whose
 # pages the deck crawl does not read again.
-Exec=crawl-decks -crawl decks -seed sets-20261126 -push gs://mklv-keyforge-cards/raw/mv
+# data.keyforge.cards (Cloud Run) serves the refresh queue and reads the new
+# decks, so den runs only the backfills: -tail 0 and -queue=false.
+Exec=crawl-decks -crawl decks -seed sets-20261126 -tail 0 -queue=false -push gs://mklv-keyforge-cards/raw/mv
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 # podman waits 10 s by default and then kills the container. The crawl saves
 # its state and makes a last copy to the bucket after a stop, which takes

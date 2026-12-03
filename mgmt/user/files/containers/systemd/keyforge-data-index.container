@@ -8,12 +8,16 @@ Wants=network-online.target
 [Container]
 ContainerName=keyforge-data-index
 # Pinned, with the same tag as keyforge-data.container. Renovate bumps both.
-Image=ghcr.io/dmikalova/keyforge-data:1.54.0
+Image=ghcr.io/dmikalova/keyforge-data:1.61.1
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
 # as in keyforge-data.container.
 UserNS=keep-id:uid=65532,gid=65532
 # The raw store, read-only. The crawler is the only writer.
 Volume=/srv/appdata/keyforge-data/raw:/data/raw:ro
+# A copy of the records of data.keyforge.cards (gs://mklv-keyforge-cards/raw/mv-live).
+# The build pulls it before each build. It is a cache of the bucket, so it is
+# on /srv/cache, which is not backed up.
+Volume=/srv/cache/keyforge-data/live:/data/live
 # The same env file as the crawler: KFDATA_GCP_CREDENTIALS, the key of the
 # keyforge-data-den service account, and KFDATA_DATABASE_URL, the
 # keyforge_data role. den-user-env.service writes it from the secrets path.
@@ -25,7 +29,7 @@ Environment=GOMEMLIMIT=12GiB
 # Build the deck index from every crawl every hour, and publish it to the
 # private bucket that decks.keyforge.cards reads (ADR 0009 in keyforge-data).
 # A failed build is logged, and the next one tries again.
-Exec=build-index -out gs://mklv-keyforge-data/decks/index -every 1h
+Exec=build-index -out gs://mklv-keyforge-data/decks/index -every 1h -live gs://mklv-keyforge-cards/raw/mv-live -live-dir /data/live
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
 [Service]

@@ -1132,6 +1132,19 @@ exec "paseo-dirs-v2" {
 	Depend => Exec["beszel-agent-units-v1"],
 }
 
+# The copy of the records of data.keyforge.cards that the keyforge-data-index
+# quadlet pulls. The user layer cannot make it, because /srv/cache is owned by
+# root. It is a cache of the bucket, so it is not on /srv/appdata.
+exec "keyforge-data-live-dir-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "install -d -o dmikalova -g dmikalova -m 0755 /srv/cache/keyforge-data /srv/cache/keyforge-data/live && touch /var/lib/den/keyforge-data-live-dir-v1",
+	shell => "/bin/bash",
+	creates => "/var/lib/den/keyforge-data-live-dir-v1",
+
+	Depend => Exec["paseo-dirs-v2"],
+}
+
 # The secrets for the rootless apps. A quadlet cannot use LoadCredential=, so
 # this root unit writes an env file that only the login user can read.
 file "/usr/local/bin/den-user-env" {

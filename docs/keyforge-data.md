@@ -1,19 +1,22 @@
 # keyforge-data
 
-The `keyforge-data` quadlet runs the Master Vault deck crawler of
-[keyforge-data](https://github.com/dmikalova/keyforge-data). It reads every
-deck of the Master Vault feed into the raw store, and then it reads the new
-decks every 10 minutes. The design is ADR 0003 in that repository.
+The `keyforge-data` quadlet runs the Master Vault backfills of
+[keyforge-data](https://github.com/dmikalova/keyforge-data): the cover decks in
+the other languages, then every deck of the Master Vault feed, into the raw
+store. The design is ADR 0003 in that repository.
 
-den runs the crawl because a Cloud Run instance that runs all the time costs
-about $50 a month. The image is `ghcr.io/dmikalova/keyforge-data`. After the
-full crawl, data.keyforge.cards on Cloud Run can run the same image and read
-the new decks.
+Since 2026-12-02, data.keyforge.cards on Cloud Run runs the same image
+(`kfdata serve`). It serves the refresh queue and reads the new decks every 10
+minutes, so den runs `crawl-decks -tail 0 -queue=false`. The image is
+`ghcr.io/dmikalova/keyforge-data`. The index build pulls the records of the
+service from `gs://mklv-keyforge-cards/raw/mv-live` into
+`/srv/cache/keyforge-data/live` before each build (ADR 0009).
 
-| Path                             | Holds                                    |
-| -------------------------------- | ---------------------------------------- |
-| `/srv/appdata/keyforge-data/raw` | the raw store: deck shards and manifests |
-| `/run/den-env/keyforge-data.env` | the bucket key and the database URL      |
+| Path                             | Holds                                        |
+| -------------------------------- | -------------------------------------------- |
+| `/srv/appdata/keyforge-data/raw` | the raw store: deck shards and manifests     |
+| `/srv/cache/keyforge-data/live`  | a copy of the records of data.keyforge.cards |
+| `/run/den-env/keyforge-data.env` | the bucket key and the database URL          |
 
 The raw store is the source of truth, so it is on `/srv/appdata`, which is
 backed up. The crawl also copies it to `gs://mklv-keyforge-cards/raw/mv`
@@ -67,10 +70,11 @@ of about 7.3 GB, and the snapshot is about 560 MB.
 
 ## Rules
 
-- Run one Master Vault client. Do not run a crawl on another host while this
-  one runs. Master Vault limits the request rate per client. A client that
-  goes too fast can be blocked for hours, and a second client shares the
-  limit. On 2026-11-30 the crawl read about 4,000 pages in 14 hours at one
+- Run one Master Vault client on den. Do not run a second crawl here while
+  this one runs. Master Vault limits the request rate per client. A client
+  that goes too fast can be blocked for hours, and a second client on the same
+  IP shares the limit. data.keyforge.cards is a second client on another IP,
+  with its own pacer state in the bucket. On 2026-11-30 the crawl read about 4,000 pages in 14 hours at one
   page each 12.5 seconds with one throttle.
 - The crawl saves its state after each page. A stop or a restart continues
   it.
