@@ -280,6 +280,16 @@ file "/home/dmikalova/.config/containers/systemd/keyforge-data-index.container" 
 	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data.container"],
 }
 
+# The hourly publish of the card languages of keyforge-data. See
+# docs/keyforge-data.md.
+file "/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/keyforge-data-locales.container"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-index.container"],
+}
+
 exec "quadlets-v32" {
     # Three tries, then report. An exec that cannot succeed will never
     # succeed, and the default is to retry it until the unit times out.
@@ -289,5 +299,19 @@ exec "quadlets-v32" {
     shell => "/bin/bash",
     creates => "/home/dmikalova/.local/state/den/quadlets-v32",
 
-	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-index.container"],
+	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container"],
+}
+
+# Start the locales quadlet without a quadlets sentinel bump. A bump
+# restarts every quadlet, the deck crawler too. The daemon reload installs
+# the unit and restarts no running unit. Bump this sentinel for a change to
+# the file of this quadlet alone.
+exec "keyforge-data-locales-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-locales.service || true; systemctl --user restart keyforge-data-locales.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-locales-v* && touch /home/dmikalova/.local/state/den/keyforge-data-locales-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-locales-v1",
+
+	Depend => Exec["quadlets-v32"],
 }

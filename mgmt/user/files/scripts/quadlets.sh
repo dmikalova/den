@@ -64,13 +64,16 @@ else
   echo "quadlets: /run/den-env/gluetun.env is missing; the vpn pod starts at the next boot" >&2
 fi
 
-# The deck crawler and the index build read their keys from an env file that
-# den-user-env.service writes. Until that file exists, there is nothing to start.
+# The deck crawler, the index build and the locales publish read their keys
+# from an env file that den-user-env.service writes. Until that file exists,
+# there is nothing to start.
 if [ -f /run/den-env/keyforge-data.env ]; then
   systemctl --user reset-failed keyforge-data.service || true
   systemctl --user restart keyforge-data.service
   systemctl --user reset-failed keyforge-data-index.service || true
   systemctl --user restart keyforge-data-index.service
+  systemctl --user reset-failed keyforge-data-locales.service || true
+  systemctl --user restart keyforge-data-locales.service
 else
   echo "quadlets: /run/den-env/keyforge-data.env is missing; keyforge-data starts at the next boot" >&2
 fi

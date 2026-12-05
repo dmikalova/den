@@ -47,6 +47,22 @@ The env file has two values:
 
 Logs: `journalctl --user -u keyforge-data-index`.
 
+## The card languages
+
+The `keyforge-data-locales` quadlet runs `kfdata publish-locales -every 1h`
+on the same image. Each hour it reads the card objects of each language in
+the raw store, which it mounts read-only. It publishes the changed language
+files, the missing card images of each language, and `data/locales.json` to
+the public bucket `mklv-keyforge-cards-public`. The sites then show a new
+language within an hour of its crawl. The `keyforge-data-den` service
+account can write only the `data/cards/`, `data/locales.json` and
+`images/cards/` paths of that bucket.
+
+The `keyforge-data-locales-v1` exec in `mgmt/user/main.mcl` starts the
+quadlet without a quadlets sentinel bump, so the crawler does not restart.
+
+Logs: `journalctl --user -u keyforge-data-locales`.
+
 ### The deck dump
 
 On 2026-12-01 the raw store got the crawl `dump-20261118`: 3,623,466 decks
@@ -93,8 +109,9 @@ of about 7.3 GB, and the snapshot is about 560 MB.
 
 Renovate bumps the `Image=` tag after a keyforge-data release. To change it
 by hand, edit the tag in
-`mgmt/user/files/containers/systemd/keyforge-data.container` and
-`keyforge-data-index.container`, and bump the quadlets sentinel.
+`mgmt/user/files/containers/systemd/keyforge-data.container`,
+`keyforge-data-index.container` and `keyforge-data-locales.container`, and
+bump the quadlets sentinel.
 den-reconcile applies a push to main.
 
 A change to the quadlet file alone, without a sentinel bump, takes effect

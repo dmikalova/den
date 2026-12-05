@@ -1,0 +1,37 @@
+[Unit]
+Description=keyforge-data publish-locales, the hourly publish of the card languages
+# The raw store is on /srv/appdata. The publish only reads it.
+RequiresMountsFor=/srv/appdata
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=keyforge-data-locales
+# Pinned. The first image with publish-locales is 1.94.0. It can move to the
+# tag of keyforge-data.container when that one is as new.
+Image=ghcr.io/dmikalova/keyforge-data:1.94.0
+# The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
+# as in keyforge-data.container.
+UserNS=keep-id:uid=65532,gid=65532
+# The raw store, read-only. The crawler is the only writer.
+Volume=/srv/appdata/keyforge-data/raw:/data/raw:ro
+# The same env file as the crawler: KFDATA_GCP_CREDENTIALS, the key of the
+# keyforge-data-den service account. The publish does not use the database
+# URL. den-user-env.service writes the file from the secrets path.
+EnvironmentFile=/run/den-env/keyforge-data.env
+# The run holds the English dataset and the card objects of one language at
+# a time, well under 1 GB.
+Environment=GOMEMLIMIT=2GiB
+# Publish the file and the card images of each language in the raw store
+# every hour, and the list of the languages (data/locales.json), to the
+# public bucket mklv-keyforge-cards-public. It publishes only the files that
+# changed. A failed run is logged, and the next one tries again.
+Exec=publish-locales -every 1h
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+
+[Service]
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=default.target
