@@ -7,9 +7,8 @@ Wants=network-online.target
 
 [Container]
 ContainerName=keyforge-data-index
-# Pinned. 1.104.0 moves the legacy copies of the known cards to the house of
-# the printed deck (keyforge-data deckindex.correctHouses).
-Image=ghcr.io/dmikalova/keyforge-data:1.104.0
+# Pinned. Renovate does not bump it: change the tag by hand.
+Image=ghcr.io/dmikalova/keyforge-data:1.110.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
 # as in keyforge-data.container.
 UserNS=keep-id:uid=65532,gid=65532
@@ -30,6 +29,9 @@ Environment=GOMEMLIMIT=12GiB
 # Build the deck index from every crawl every hour, and publish it to the
 # private bucket that decks.keyforge.cards reads (ADR 0009 in keyforge-data).
 # A failed build is logged, and the next one tries again.
+# After each publish, the build puts the decks with a card object without
+# data in the refresh queue (KFDATA_DATABASE_URL), and data.keyforge.cards
+# fetches them again.
 Exec=build-index -out gs://mklv-keyforge-data/decks/index -every 1h -live gs://mklv-keyforge-cards/raw/mv-live -live-dir /data/live
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
