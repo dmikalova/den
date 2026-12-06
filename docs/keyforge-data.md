@@ -99,7 +99,9 @@ of about 7.3 GB, and the snapshot is about 560 MB.
   throttle makes it a quarter slower, and the pace that got the throttle
   stays a floor for 6 hours. A throttle soon after the last one doubles
   the hold (up to 7 days) and the margin (up to 4 seconds), so a pace that
-  keeps getting throttled gets harder to reach.
+  keeps getting throttled gets harder to reach. Since 1.110.3, the
+  throttles of one block count one time: a throttle within 10 minutes of
+  the last counted one waits, but does not change the pace.
 - The crawler saves what the pacer learned in `raw/pacer.json` after each
   change of the pace. A restart continues at that pace, floor, and strikes.
   With no file, it starts at 10 seconds. Watch it with
