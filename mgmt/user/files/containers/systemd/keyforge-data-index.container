@@ -8,7 +8,7 @@ Wants=network-online.target
 [Container]
 ContainerName=keyforge-data-index
 # Pinned. Renovate does not bump it: change the tag by hand.
-Image=ghcr.io/dmikalova/keyforge-data:1.113.0
+Image=ghcr.io/dmikalova/keyforge-data:1.114.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
 # as in keyforge-data.container.
 UserNS=keep-id:uid=65532,gid=65532
@@ -32,7 +32,7 @@ Environment=GOMEMLIMIT=12GiB
 # After each publish, the build puts the decks with a card object without
 # data in the refresh queue (KFDATA_DATABASE_URL), and data.keyforge.cards
 # fetches them again.
-Exec=build-index -out gs://mklv-keyforge-data/decks/index -every 1h -live gs://mklv-keyforge-cards/raw/mv-live -live-dir /data/live
+Exec=build-index -out gs://mklv-keyforge-data/decks/index -public mklv-keyforge-cards-public -every 1h -live gs://mklv-keyforge-cards/raw/mv-live -live-dir /data/live
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
 [Service]
