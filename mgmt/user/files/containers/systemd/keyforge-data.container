@@ -8,10 +8,10 @@ Wants=network-online.target
 
 [Container]
 ContainerName=keyforge-data
-# Pinned. Renovate bumps it after the keyforge-data repo releases a new image.
+# Pinned. Renovate does not bump it: change the tag by hand.
 # The same image can run on Cloud Run as data.keyforge.cards (ADR 0006 in
 # that repo).
-Image=ghcr.io/dmikalova/keyforge-data:1.110.3
+Image=ghcr.io/dmikalova/keyforge-data:1.113.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID, so
 # the process needs no root, and the raw store stays owned by dmikalova on
 # den. This overrides the shared hardening, as Paseo does.
@@ -31,6 +31,9 @@ Environment=KFDATA_MIN_PACE=15s
 # pages the deck crawl does not read again.
 # data.keyforge.cards (Cloud Run) serves the refresh queue and reads the new
 # decks, so den runs only the backfills: -tail 0 and -queue=false.
+# The language backfill runs first. It checks the translated card images on
+# S3 (HEAD requests, not the Master Vault client) and fetches only the cover
+# decks with missing translated cards, in 12 languages (ko since 1.113.0).
 Exec=crawl-decks -crawl decks -seed sets-20261126 -tail 0 -queue=false -push gs://mklv-keyforge-cards/raw/mv
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 # podman waits 10 s by default and then kills the container. The crawl saves

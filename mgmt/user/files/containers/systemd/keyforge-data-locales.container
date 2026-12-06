@@ -9,7 +9,7 @@ Wants=network-online.target
 ContainerName=keyforge-data-locales
 # Pinned. The first image with publish-locales is 1.94.0. It can move to the
 # tag of keyforge-data.container when that one is as new.
-Image=ghcr.io/dmikalova/keyforge-data:1.110.3
+Image=ghcr.io/dmikalova/keyforge-data:1.113.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
 # as in keyforge-data.container.
 UserNS=keep-id:uid=65532,gid=65532
