@@ -95,6 +95,10 @@ func List(user string) []Check {
 		{"paseo answering", `curl -fsS -o /dev/null http://127.0.0.1:6767/api/health`},
 		{"paseo-work answering", `curl -fsS -o /dev/null http://127.0.0.1:6768/api/health`},
 
+		// The image diffusion runner. system_stats answers only after the
+		// models directory is read and the card is found.
+		{"comfyui answering", `curl -fsS -o /dev/null http://127.0.0.1:8188/system_stats`},
+
 		// The vpn pod. A healthy tunnel is not enough: the point is that the
 		// apps leave through it, so each one is asked for its address and it
 		// must not be den's. See docs/vpn.md.

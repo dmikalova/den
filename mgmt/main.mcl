@@ -1210,3 +1210,18 @@ exec "keyforge-data-dirs-v2" {
 
 	Depend => Exec["vpn-dirs-v2"],
 }
+
+# The ground under the ComfyUI quadlet. The user profile is on /srv/appdata,
+# which is backed up. The custom nodes, the uploads and the results are on
+# /srv/cache, which is not. The weights are in /srv/cache/models, which the
+# user layer can write. The user layer has the quadlet and makes the rest.
+# See docs/comfyui.md.
+exec "comfyui-dirs-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "install -d -o dmikalova -g dmikalova -m 0755 /srv/appdata/comfyui /srv/cache/comfyui && touch /var/lib/den/comfyui-dirs-v1",
+	shell => "/bin/bash",
+	creates => "/var/lib/den/comfyui-dirs-v1",
+
+	Depend => Exec["keyforge-data-dirs-v2"],
+}

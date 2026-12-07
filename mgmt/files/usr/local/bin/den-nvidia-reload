@@ -16,7 +16,7 @@
 set -uo pipefail
 
 user=dmikalova
-gpu_units=(ollama.service)
+gpu_units=(ollama.service comfyui.service)
 
 log() {
   echo "den-nvidia-reload: $*" >&2

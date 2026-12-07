@@ -315,3 +315,82 @@ exec "keyforge-data-locales-v1" {
 
 	Depend => Exec["quadlets-v32"],
 }
+
+# ComfyUI, the image diffusion runner. It shares the card with ollama. See
+# docs/comfyui.md.
+file "/home/dmikalova/.config/containers/systemd/comfyui.container" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/comfyui.container"),
+	mode => "0644",
+
+	Depend => Exec["keyforge-data-locales-v1"],
+}
+
+# The same exception to the shared hardening as ollama. See the file for why.
+file "/home/dmikalova/.config/containers/systemd/comfyui.container.d/" {
+	state => "exists",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/comfyui.container"],
+}
+
+file "/home/dmikalova/.config/containers/systemd/comfyui.container.d/10-writable-rootfs.conf" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/comfyui.container.d/10-writable-rootfs.conf"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/comfyui.container.d/"],
+}
+
+# The bind mount sources. podman does not make them. The root layer makes
+# /srv/appdata/comfyui and /srv/cache/comfyui and gives them to this user,
+# and it gives /srv/cache/models to this user.
+file "/srv/cache/models/comfyui/" {
+	state => "exists",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/comfyui.container.d/10-writable-rootfs.conf"],
+}
+
+file "/srv/cache/comfyui/custom_nodes/" {
+	state => "exists",
+
+	Depend => File["/srv/cache/models/comfyui/"],
+}
+
+file "/srv/cache/comfyui/local/" {
+	state => "exists",
+
+	Depend => File["/srv/cache/comfyui/custom_nodes/"],
+}
+
+file "/srv/cache/comfyui/input/" {
+	state => "exists",
+
+	Depend => File["/srv/cache/comfyui/local/"],
+}
+
+file "/srv/cache/comfyui/output/" {
+	state => "exists",
+
+	Depend => File["/srv/cache/comfyui/input/"],
+}
+
+file "/srv/appdata/comfyui/user/" {
+	state => "exists",
+
+	Depend => File["/srv/cache/comfyui/output/"],
+}
+
+# Start ComfyUI without a quadlets sentinel bump, for the same reason as the
+# locales quadlet: a bump restarts the deck crawler. The daemon reload
+# installs the unit and restarts no running unit. Bump this sentinel for a
+# change to the files of this quadlet alone. quadlets.sh has the unit for the
+# next bump.
+exec "comfyui-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && { systemctl --user reset-failed comfyui.service || true; } && systemctl --user restart comfyui.service && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/comfyui-v* && touch /home/dmikalova/.local/state/den/comfyui-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/comfyui-v1",
+
+	Depend => File["/srv/appdata/comfyui/user/"],
+}

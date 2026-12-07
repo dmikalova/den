@@ -1,0 +1,64 @@
+[Unit]
+Description=ComfyUI, the node-based image diffusion runner
+# The weights, the custom nodes and the outputs are on /srv/cache and the
+# user profile is on /srv/appdata. A missing bind source would otherwise be
+# made as an empty directory and the models would look deleted.
+RequiresMountsFor=/srv/cache /srv/appdata
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=comfyui
+# There is no official ComfyUI image. yanwk/comfyui-boot is the most used
+# one, and the cu130-slim-v2 line bundles one tagged ComfyUI release in the
+# image: a new tag is a new ComfyUI. The older lines copy ComfyUI into the
+# volume on the first start and update it from the web page after that, so
+# the tag stops saying what runs. Pinned to the dated tag, never the moving
+# one. 20261202 bundles ComfyUI v0.47.0 on PyTorch for CUDA 13.0.
+Image=docker.io/yanwk/comfyui-boot:cu130-slim-v2-20261202
+# CDI, the same as ollama. The CDI hook also needs a writable rootfs, which is
+# in comfyui.container.d/.
+AddDevice=nvidia.com/gpu=all
+# The image runs as root with /root at mode 0550. With every capability
+# dropped, root cannot write a directory without the write bit, so the
+# entrypoint fails to make /root/user-scripts. A tmpfs gives it a writable
+# home that is new at each start. The entrypoint copies the bundled ComfyUI
+# (about 220 MB) into it, and ComfyUI keeps its previews there. The volumes
+# below are mounted on top of it.
+Tmpfs=/root:rw,nosuid,nodev,size=2g,mode=0700
+# The weights are large and re-downloadable, so they are on /srv/cache, which
+# has no snapshots and no backup. docs/comfyui.md lists the files and where
+# each one comes from.
+Volume=/srv/cache/models/comfyui:/root/ComfyUI/models
+# Custom nodes and the Python packages that they install. Both are
+# re-downloadable. The image runs pip with PIP_USER, so the packages go to
+# /root/.local. Without this mount a restart loses them and the node fails
+# to import.
+Volume=/srv/cache/comfyui/custom_nodes:/root/ComfyUI/custom_nodes
+Volume=/srv/cache/comfyui/local:/root/.local
+# Uploads and results. Copy a result that you want to keep off den: this area
+# has no backup.
+Volume=/srv/cache/comfyui/input:/root/ComfyUI/input
+Volume=/srv/cache/comfyui/output:/root/ComfyUI/output
+# The saved workflows and the settings. They are small and made by hand, so
+# they are on /srv/appdata, which is backed up.
+Volume=/srv/appdata/comfyui/user:/root/ComfyUI/user
+# Loopback only. ComfyUI has no authentication and its manager installs code,
+# so nothing but den talks to it. Reach it with an ssh tunnel; see
+# docs/comfyui.md.
+PublishPort=127.0.0.1:8188:8188
+# ComfyUI and ollama share the 20 GiB card. ollama keeps its model resident
+# for 30 minutes. By default ComfyUI keeps its models in VRAM until the next
+# prompt needs the space, so whichever runs second can run out of memory.
+# --disable-smart-memory moves the models to RAM after each prompt, which
+# gives the card back to ollama. The cost is a reload from RAM at the next
+# prompt, a few seconds; den has 60 GiB of RAM.
+Environment=CLI_ARGS=--disable-smart-memory
+
+[Service]
+Restart=always
+# The first start pulls the image, which is about six gigabytes.
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

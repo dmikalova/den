@@ -42,6 +42,11 @@ done
 # checks the manifest and returns immediately when the model is already local.
 podman exec ollama ollama pull qwen3:14b
 
+# ComfyUI shares the card with ollama and needs no secrets. Its weights are
+# fetched by hand, see docs/comfyui.md.
+systemctl --user reset-failed comfyui.service || true
+systemctl --user restart comfyui.service
+
 # Paseo reads its secrets from an env file that den-user-env.service writes.
 # On a new install that file comes at the first boot with the sealed key, and
 # [Install] starts Paseo then. Until that boot, there is nothing to start.
