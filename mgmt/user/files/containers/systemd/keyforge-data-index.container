@@ -8,7 +8,7 @@ Wants=network-online.target
 [Container]
 ContainerName=keyforge-data-index
 # Pinned. Renovate does not bump it: change the tag by hand.
-Image=ghcr.io/dmikalova/keyforge-data:1.135.1
+Image=ghcr.io/dmikalova/keyforge-data:1.136.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
 # as in keyforge-data.container.
 UserNS=keep-id:uid=65532,gid=65532
