@@ -11,7 +11,7 @@ ContainerName=keyforge-data
 # Pinned. Renovate does not bump it: change the tag by hand.
 # The same image can run on Cloud Run as data.keyforge.cards (ADR 0006 in
 # that repo).
-Image=ghcr.io/dmikalova/keyforge-data:1.131.0
+Image=ghcr.io/dmikalova/keyforge-data:1.139.0
 # The image user nonroot is UID 65532. keep-id maps dmikalova to that UID, so
 # the process needs no root, and the raw store stays owned by dmikalova on
 # den. This overrides the shared hardening, as Paseo does.
@@ -20,6 +20,10 @@ UserNS=keep-id:uid=65532,gid=65532
 # It is the source of truth, so it is backed up. The crawl also copies it to
 # the bucket every hour.
 Volume=/srv/appdata/keyforge-data/raw:/data/raw
+# A copy of the records of data.keyforge.cards, read-only. The index build
+# pulls it from the bucket. The prophecy plan reads it, so a deck that only
+# data.keyforge.cards read also gets the prophecy order. It is on /srv/cache.
+Volume=/srv/cache/keyforge-data/live:/data/live:ro
 # KFDATA_GCP_CREDENTIALS, the key of the keyforge-data-den service account.
 # den-user-env.service writes this file from the secrets path.
 EnvironmentFile=/run/den-env/keyforge-data.env
@@ -31,12 +35,15 @@ Environment=KFDATA_MIN_PACE=15s
 # pages the deck crawl does not read again.
 # data.keyforge.cards (Cloud Run) serves the refresh queue and reads the new
 # decks, so den runs only the backfills: -tail 0 and -queue=false.
-# The language backfill runs first. It checks the translated card images on
+# The prophecy backfill runs first (since 1.139.0). It fetches each Prophetic
+# Visions deck alone, so the record keeps the Master Vault order of its
+# prophecies. It plans again a day after its plan has no deck left.
+# The language backfill runs next. It checks the translated card images on
 # S3 (HEAD requests, not the Master Vault client) and fetches only the cover
 # decks with missing translated cards, in 12 languages (ko since 1.113.0).
 # Since 1.125.0 a language stops one set at a time, after 10 decks in a row
 # with no translated card of the set. Master Vault translates only some sets.
-Exec=crawl-decks -crawl decks -seed sets-20261126 -tail 0 -queue=false -push gs://mklv-keyforge-cards/raw/mv
+Exec=crawl-decks -crawl decks -seed sets-20261126 -tail 0 -queue=false -live-dir /data/live -push gs://mklv-keyforge-cards/raw/mv
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 # podman waits 10 s by default and then kills the container. The crawl saves
 # its state and makes a last copy to the bucket after a stop, which takes

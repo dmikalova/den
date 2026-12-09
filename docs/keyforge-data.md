@@ -18,6 +18,14 @@ service from `gs://mklv-keyforge-cards/raw/mv-live` into
 | `/srv/cache/keyforge-data/live`  | a copy of the records of data.keyforge.cards |
 | `/run/den-env/keyforge-data.env` | the bucket key and the database URL          |
 
+Since 1.139.0 the crawler runs the prophecy backfill before the other
+backfills. It fetches each Prophetic Visions deck alone, so the record keeps
+the Master Vault order of its prophecies (amendment of 2026-12-10 in ADR 0009
+of keyforge-data). The plan reads the raw store and the copy of the records
+of data.keyforge.cards, which the crawler mounts read-only at `/data/live`.
+The crawler logs each deck as `msg="prophecy deck"` with the decks left and
+the ETA.
+
 The raw store is the source of truth, so it is on `/srv/appdata`, which is
 backed up. The crawl also copies it to `gs://mklv-keyforge-cards/raw/mv`
 every hour, and when it stops. The key is for the `keyforge-data-den`
