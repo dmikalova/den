@@ -103,13 +103,15 @@ of about 7.3 GB, and the snapshot is about 560 MB.
 - The crawl saves its state after each page. A stop or a restart continues
   it.
 - The pace adapts. It starts at one request each 10 seconds. After 50
-  requests without a throttle it gets 250 ms faster, down to 3 seconds. A
-  throttle makes it a quarter slower, and the pace that got the throttle
-  stays a floor for 6 hours. A throttle soon after the last one doubles
-  the hold (up to 7 days) and the margin (up to 4 seconds), so a pace that
-  keeps getting throttled gets harder to reach. Since 1.110.3, the
-  throttles of one block count one time: a throttle within 10 minutes of
-  the last counted one waits, but does not change the pace.
+  requests without a throttle it gets faster by 250 ms or a 40th of the
+  pace, whichever is more, down to the minimum pace (15 seconds on den). A
+  throttle makes it 15% slower, and the pace that got the throttle stays a
+  floor for 6 hours. Each strike (a throttle soon after the last one) adds
+  6 hours to the hold (up to 7 days) and 250 ms to the margin (up to 4
+  seconds). Since 1.200.1, the throttles of one block count one time: a
+  throttle within 10 minutes of the last throttle waits, but does not
+  change the pace. Before, the window started at the last counted
+  throttle, and a 35-minute block on 2026-12-12 made 5 strikes.
 - The crawler saves what the pacer learned in `raw/pacer.json` after each
   change of the pace. A restart continues at that pace, floor, and strikes.
   With no file, it starts at 10 seconds. Watch it with
