@@ -290,14 +290,14 @@ file "/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container
 	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-index.container"],
 }
 
-exec "quadlets-v32" {
+exec "quadlets-v33" {
     # Three tries, then report. An exec that cannot succeed will never
     # succeed, and the default is to retry it until the unit times out.
     Meta:retry => 3,
     Meta:delay => 15000,
     cmd => deploy.readfile("/files/scripts/quadlets.sh"),
     shell => "/bin/bash",
-    creates => "/home/dmikalova/.local/state/den/quadlets-v32",
+    creates => "/home/dmikalova/.local/state/den/quadlets-v33",
 
 	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container"],
 }
@@ -313,7 +313,7 @@ exec "keyforge-data-locales-v1" {
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/keyforge-data-locales-v1",
 
-	Depend => Exec["quadlets-v32"],
+	Depend => Exec["quadlets-v33"],
 }
 
 # ComfyUI, the image diffusion runner. It shares the card with ollama. See
