@@ -1,0 +1,40 @@
+[Unit]
+Description=llama-swap, the local model server
+# The weights live on /srv/cache, so the container must not start before that
+# filesystem is there. A missing bind source would otherwise be created as an
+# empty directory and the models would look deleted.
+RequiresMountsFor=/srv/cache
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=llama-swap
+# Pinned by digest. The tag names the llama-swap release and the llama.cpp
+# build. CUDA 12, the same as the driver stack on den.
+Image=ghcr.io/mostlygeek/llama-swap:v286-cuda-b13681@sha256:888c2da7c03d1c03cab3c53a30f561d729c9ff76c3d2a3bf6c22d7d8d1e2d7f1
+# CDI, not a runtime wrapper: this container is rootless and cannot write the
+# device cgroup. The spec is regenerated each boot by nvidia-cdi-refresh.
+AddDevice=nvidia.com/gpu=all
+# The weights are large and re-downloadable, which is why they are on
+# /srv/cache, which has no snapshots and no backup. quadlets.sh downloads them.
+Volume=/srv/cache/models/llama:/models:ro
+# The model list, from files/llama-swap/config.yaml. It sits beside the
+# weights because bind sources must be under /srv (docs/storage.md), and mgmt
+# rewrites it, so it needs no backup. llama-swap starts a llama-server for a
+# model at its first request and stops it after the ttl, so the card is free
+# for ComfyUI when no agent runs. -watch-config in the image picks up a change.
+Volume=/srv/cache/models/llama/config.yaml:/app/config.yaml:ro
+# Loopback only. The API has no authentication, so nothing but den talks to it
+# directly. Paseo reaches it through pasta -T 11434, the port Ollama used.
+PublishPort=127.0.0.1:11434:8080
+# The shared hardening lives in container.d/10-hardening.conf; the read-only
+# exception this service needs is in llama-swap.container.d/.
+Tmpfs=/tmp:rw,exec,nosuid,nodev,size=2g
+
+[Service]
+Restart=always
+# The first start pulls the image, which is several gigabytes.
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

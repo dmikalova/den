@@ -11,38 +11,46 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 # Quadlets are not enabled the way ordinary units are. A generator reads the
 # .container file at daemon-reload and writes the service, so the reload is
 # what installs it and [Install] in the file is what starts it at boot. There
-# is no ollama.service on disk to enable, and trying produces a unit not
+# is no llama-swap.service on disk to enable, and trying produces a unit not
 # found.
 #
 # restart, not start: start is a no-op on a unit that is already running, so a
 # change to a .container file would be written and never taken up. This script
 # only runs when its sentinel is bumped, which is exactly when the file did
 # change, so the restart is never gratuitous.
+# llama-swap replaced Ollama. mgmt does not delete the old quadlet, and a
+# running Ollama would hold port 11434, so stop it and remove its files once.
+# The old weights in /srv/cache/models/ollama are left for a manual delete.
+systemctl --user stop ollama.service 2>/dev/null || true
+rm -f "${HOME}/.config/containers/systemd/ollama.container"
+rm -rf "${HOME}/.config/containers/systemd/ollama.container.d"
+
 systemctl --user daemon-reload
 
 # /srv/appdata/beszel and the hub's key pair are made by the host layer, so
 # the hub adopts a key the agent already trusts instead of generating its own.
 #
-# The hub goes first. It is what reports a failed ollama, so an ollama that
-# cannot start must not keep it down.
+# The hub goes first. It is what reports a failed llama-swap, so a llama-swap
+# that cannot start must not keep it down.
 systemctl --user restart beszel.service
-systemctl --user restart ollama.service
 
-# Wait for the API rather than the container, because the container is up well
-# before the server is listening and the pull below would race it.
-for _ in $(seq 60); do
-  if curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
-    break
-  fi
-  sleep 2
-done
+# The weights are not in the image. Download them here, so the first agent
+# turn does not block on 23 GiB, and only when the file is missing or wrong.
+# The revision and the hash are pinned, so the file never changes under a
+# working config. llama-swap starts llama-server at the first request, so the
+# file must be in place before that, not before llama-swap.
+model=/srv/cache/models/llama/flint-UD-Q4_K_XL.gguf
+model_sha=63c2ecc461ca545134b670c660e76fa20f47240f8d39b6510bfd21c4dd6e072f
+model_url=https://huggingface.co/unsloth/flint-GGUF/resolve/20468edfc38ab43d6914cc88b08cbecb05d0fc62/flint-UD-Q4_K_XL.gguf
+if ! echo "${model_sha}  ${model}" | sha256sum -c --status 2>/dev/null; then
+  curl -fL --retry 3 -o "${model}.part" "${model_url}"
+  echo "${model_sha}  ${model}.part" | sha256sum -c --status
+  mv "${model}.part" "${model}"
+fi
 
-# The weights are not in the image. Pulling here means the first request is
-# fast instead of blocking for nine gigabytes, and it is idempotent: ollama
-# checks the manifest and returns immediately when the model is already local.
-podman exec ollama ollama pull qwen3:14b
+systemctl --user restart llama-swap.service
 
-# ComfyUI shares the card with ollama and needs no secrets. Its weights are
+# ComfyUI shares the card with llama-swap and needs no secrets. Its weights are
 # fetched by hand, see docs/comfyui.md.
 systemctl --user reset-failed comfyui.service || true
 systemctl --user restart comfyui.service

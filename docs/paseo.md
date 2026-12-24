@@ -161,19 +161,29 @@ is backed up.
 
 ## Local models
 
-The `local` provider runs Claude Code against Ollama on den. Ollama binds
-`127.0.0.1:11434` on den only. In each instance, `Network=pasta:-T,11434`
-forwards `127.0.0.1:11434` in the container to that port on den. Ollama serves
-the Anthropic messages API, so Claude Code needs no proxy.
+The `local` provider runs Claude Code against
+[llama-swap](../mgmt/user/files/containers/systemd/llama-swap.container) on
+den. llama-swap binds `127.0.0.1:11434` on den only. In each instance,
+`Network=pasta:-T,11434` forwards `127.0.0.1:11434` in the container to that
+port on den. llama-swap passes the Anthropic messages API through to
+llama-server, so Claude Code needs no proxy.
 
-- `PASEO_SETUP_LOCAL_URL` sets the Ollama URL.
+- `PASEO_SETUP_LOCAL_URL` sets the llama-swap URL.
 - `PASEO_SETUP_LOCAL_MODELS` sets the model list. The first model is the
-  default.
+  default. Today it is `flint`, the model of the `flint-local` profile and
+  the default of the workflow build stage.
+- `PASEO_SETUP_LOCAL_CONTEXT` sets the context, 196608 tokens. It must be the
+  same as the `-c` of the model in
+  [config.yaml](../mgmt/user/files/llama-swap/config.yaml).
 - The provider has no web search and no web fetch.
 
-To add a model, pull it into Ollama, then add it to `PASEO_SETUP_LOCAL_MODELS`
-in both `.container` files:
+llama-swap starts a model at its first request and stops it after 30 idle
+minutes. Flint uses 18 GiB of the 20 GiB card while it is loaded. The two
+Paseo instances share it, one turn at a time.
 
-```sh
-podman exec ollama ollama pull <model>
-```
+To add a model:
+
+1. Add it to `models` in `mgmt/user/files/llama-swap/config.yaml`.
+2. Add its download to `mgmt/user/files/scripts/quadlets.sh`, with a pinned
+   revision and hash.
+3. Add it to `PASEO_SETUP_LOCAL_MODELS` in both `.container` files.

@@ -1,0 +1,23 @@
+# llama-swap starts one llama-server per model on demand. See
+# docs/paseo.md for the local provider and docs/comfyui.md for the card.
+
+# A cold load reads 23 GiB from disk. From the page cache it takes 5 s.
+healthCheckTimeout: 300
+
+models:
+  # Flint (RecursiveSI), a 40B mixture of experts with about 2.5B active.
+  # The Paseo build stage runs on it.
+  flint:
+    # -c 196608: the context of the Paseo local provider. Only 14 of the 49
+    #   layers keep a KV cache, so the large context is cheap.
+    # --n-cpu-moe 20: the experts of 20 layers run from RAM on the CPU. With
+    #   them the model and the context fit in 18 GiB of the 20 GiB card.
+    # --parallel 1: one agent turn at a time, the same as the local lane.
+    # --temp, --top-p, --top-k: the sampling that the model card gives.
+    cmd: >
+      /app/llama-server --port ${PORT} -m /models/flint-UD-Q4_K_XL.gguf --jinja
+      -ngl 99 --n-cpu-moe 20 -c 196608 --parallel 1 -fa on -ctk q8_0 -ctv q8_0
+      --temp 1.0 --top-p 0.95 --top-k 20
+    # Half an hour of idle keeps the model loaded across a run of agent turns
+    # without holding the card all day.
+    ttl: 1800

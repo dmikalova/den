@@ -39,12 +39,14 @@ Environment=GIT_COMMITTER_EMAIL=324548+dmikalova@users.noreply.github.com
 # agent providers show in the UI.
 Environment=PASEO_SETUP_OWNERS=dmikalova
 Environment=PASEO_SETUP_PROVIDERS=claude,antigravity
-# The local provider runs Claude Code against Ollama on den. Ollama binds
-# 127.0.0.1 on den only. pasta -T forwards 127.0.0.1:11434 in the container to
-# that port on den.
+# The local provider runs Claude Code against llama-swap on den. llama-swap
+# binds 127.0.0.1 on den only. pasta -T forwards 127.0.0.1:11434 in the
+# container to that port on den. The context is the -c of the model in
+# files/llama-swap/config.yaml.
 Network=pasta:-T,11434
 Environment=PASEO_SETUP_LOCAL_URL=http://127.0.0.1:11434
-Environment=PASEO_SETUP_LOCAL_MODELS=qwen3:14b
+Environment=PASEO_SETUP_LOCAL_MODELS=flint
+Environment=PASEO_SETUP_LOCAL_CONTEXT=196608
 # PASEO_PASSWORD, CLAUDE_CODE_OAUTH_TOKEN, GH_TOKEN and the commit signing key
 # and its passphrase. den-user-env.service writes this file from the secrets
 # path. See docs/paseo.md.

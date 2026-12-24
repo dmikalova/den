@@ -51,27 +51,27 @@ file "/home/dmikalova/.config/containers/systemd/container.d/10-hardening.conf" 
 	Depend => File["/home/dmikalova/.config/containers/systemd/container.d/"],
 }
 
-file "/home/dmikalova/.config/containers/systemd/ollama.container" {
+file "/home/dmikalova/.config/containers/systemd/llama-swap.container" {
 	state => "exists",
-	content => deploy.readfile("/files/containers/systemd/ollama.container"),
+	content => deploy.readfile("/files/containers/systemd/llama-swap.container"),
 	mode => "0644",
 
 	Depend => File["/home/dmikalova/.config/containers/systemd/container.d/10-hardening.conf"],
 }
 
 # The one exception to the shared hardening. See the file for why.
-file "/home/dmikalova/.config/containers/systemd/ollama.container.d/" {
+file "/home/dmikalova/.config/containers/systemd/llama-swap.container.d/" {
 	state => "exists",
 
-	Depend => File["/home/dmikalova/.config/containers/systemd/ollama.container"],
+	Depend => File["/home/dmikalova/.config/containers/systemd/llama-swap.container"],
 }
 
-file "/home/dmikalova/.config/containers/systemd/ollama.container.d/10-writable-rootfs.conf" {
+file "/home/dmikalova/.config/containers/systemd/llama-swap.container.d/10-writable-rootfs.conf" {
 	state => "exists",
-	content => deploy.readfile("/files/containers/systemd/ollama.container.d/10-writable-rootfs.conf"),
+	content => deploy.readfile("/files/containers/systemd/llama-swap.container.d/10-writable-rootfs.conf"),
 	mode => "0644",
 
-	Depend => File["/home/dmikalova/.config/containers/systemd/ollama.container.d/"],
+	Depend => File["/home/dmikalova/.config/containers/systemd/llama-swap.container.d/"],
 }
 
 file "/home/dmikalova/.config/containers/systemd/beszel.container" {
@@ -79,16 +79,26 @@ file "/home/dmikalova/.config/containers/systemd/beszel.container" {
 	content => deploy.readfile("/files/containers/systemd/beszel.container"),
 	mode => "0644",
 
-	Depend => File["/home/dmikalova/.config/containers/systemd/ollama.container.d/10-writable-rootfs.conf"],
+	Depend => File["/home/dmikalova/.config/containers/systemd/llama-swap.container.d/10-writable-rootfs.conf"],
 }
 
-# ollama's bind mount source. podman does not make it, and a missing source
-# fails the container start. The root layer gives /srv/cache/models to this
-# user.
-file "/srv/cache/models/ollama/" {
+# llama-swap's bind mount source. podman does not make it, and a missing
+# source fails the container start. The root layer gives /srv/cache/models to
+# this user. quadlets.sh downloads the weights into it.
+file "/srv/cache/models/llama/" {
 	state => "exists",
 
 	Depend => File["/home/dmikalova/.config/containers/systemd/beszel.container"],
+}
+
+# The model list of llama-swap, beside the weights. The quadlet mounts it
+# read-only, and llama-swap reloads it when it changes.
+file "/srv/cache/models/llama/config.yaml" {
+	state => "exists",
+	content => deploy.readfile("/files/llama-swap/config.yaml"),
+	mode => "0644",
+
+	Depend => File["/srv/cache/models/llama/"],
 }
 
 # The Paseo instances, personal and work. Same image, separate credentials
@@ -98,7 +108,7 @@ file "/home/dmikalova/.config/containers/systemd/paseo.container" {
 	content => deploy.readfile("/files/containers/systemd/paseo.container"),
 	mode => "0644",
 
-	Depend => File["/srv/cache/models/ollama/"],
+	Depend => File["/srv/cache/models/llama/config.yaml"],
 }
 
 file "/home/dmikalova/.config/containers/systemd/paseo-work.container" {
@@ -316,7 +326,7 @@ exec "keyforge-data-locales-v1" {
 	Depend => Exec["quadlets-v40"],
 }
 
-# ComfyUI, the image diffusion runner. It shares the card with ollama. See
+# ComfyUI, the image diffusion runner. It shares the card with llama-swap. See
 # docs/comfyui.md.
 file "/home/dmikalova/.config/containers/systemd/comfyui.container" {
 	state => "exists",
@@ -326,7 +336,7 @@ file "/home/dmikalova/.config/containers/systemd/comfyui.container" {
 	Depend => Exec["keyforge-data-locales-v1"],
 }
 
-# The same exception to the shared hardening as ollama. See the file for why.
+# The same exception to the shared hardening as llama-swap. See the file for why.
 file "/home/dmikalova/.config/containers/systemd/comfyui.container.d/" {
 	state => "exists",
 

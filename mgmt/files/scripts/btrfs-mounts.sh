@@ -58,7 +58,7 @@ if [ -e "$top/@models" ] || [ -e "$top/@containers" ] || [ -e "$top/@dumps" ]; t
   rmdir /srv/models /srv/dumps 2>/dev/null || true
 fi
 
-# Ollama pulls weights as the login user, and rootless podman owns its store.
+# quadlets.sh downloads weights as the login user, and rootless podman owns its store.
 install -d -o "$user" -g "$user" /srv/cache/containers /srv/cache/models
 
 # systemd creates a missing mountpoint as root. Pre-create the parents with the

@@ -104,35 +104,33 @@ The body of `POST /prompt` is `{"prompt": <workflow>}`. The body of
 To get a workflow in API format, open it in the web UI and use
 "Export (API)".
 
-## VRAM and ollama
+## VRAM and llama-swap
 
-ComfyUI and [ollama](../mgmt/user/files/containers/systemd/ollama.container)
-share the 20 GiB card. ollama keeps its model in VRAM for 30 minutes after
-the last request. qwen3:14b with its 32k context uses 11.4 GiB.
+ComfyUI and [llama-swap](../mgmt/user/files/containers/systemd/llama-swap.container)
+share the 20 GiB card. llama-swap keeps its model in VRAM for 30 minutes after
+the last request. Flint with its 192k context uses 18.1 GiB, so about 2 GiB
+are free while it is loaded.
 
 ComfyUI starts with `--disable-smart-memory`. After each prompt it moves its
 models from VRAM to RAM. While it is idle, it holds only its CUDA context,
 about 270 MiB. ComfyUI 0.47 also has DynamicVRAM: it reads the free VRAM
-from NVML, so it sees what ollama uses, and it streams the weights that do
-not fit.
+from NVML and streams the weights that do not fit.
 
-Measured on 2026-12-07, one 1024x1024 img2img prompt:
+Measured on 2026-12-07, one 1024x1024 img2img prompt on an empty card:
 
-| Workflow                   | Alone           | Beside qwen3:14b (total) |
-| -------------------------- | --------------- | ------------------------ |
-| SDXL + ControlNet Tile, 25 | 7.9 GiB, 21 s   | 19.3 GiB, 19 s           |
-| FLUX.1 schnell fp8, 4      | 11.9 GiB, 11 s  | 19.4 GiB, 11 s           |
+| Workflow                   | VRAM, time     |
+| -------------------------- | -------------- |
+| SDXL + ControlNet Tile, 25 | 7.9 GiB, 21 s  |
+| FLUX.1 schnell fp8, 4      | 11.9 GiB, 11 s |
 
-The number after the workflow is the step count. Both fit beside a loaded
-ollama model, at the same speed, because ComfyUI fills the free VRAM and
-streams the rest. A larger image or a second model can still run out of
-memory. If a prompt fails with an out of memory error, unload the ollama
-model and queue the prompt again:
+The number after the workflow is the step count. Neither fits in the 2 GiB
+beside Flint. Before a ComfyUI session, unload the llama-swap model:
 
 ```bash
-curl -s http://127.0.0.1:11434/api/generate \
-  -d '{"model": "qwen3:14b", "keep_alive": 0}'
+curl -s -X POST http://127.0.0.1:11434/api/models/unload
 ```
+
+The next Paseo agent turn loads it again in about 5 s from the page cache.
 
 ## Operate it
 

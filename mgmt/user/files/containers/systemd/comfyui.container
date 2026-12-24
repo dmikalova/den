@@ -16,7 +16,7 @@ ContainerName=comfyui
 # the tag stops saying what runs. Pinned to the dated tag, never the moving
 # one. 20261202 bundles ComfyUI v0.47.0 on PyTorch for CUDA 13.0.
 Image=docker.io/yanwk/comfyui-boot:cu130-slim-v2-20261202
-# CDI, the same as ollama. The CDI hook also needs a writable rootfs, which is
+# CDI, the same as llama-swap. The CDI hook also needs a writable rootfs, which is
 # in comfyui.container.d/.
 AddDevice=nvidia.com/gpu=all
 # The image runs as root with /root at mode 0550. With every capability
@@ -47,11 +47,11 @@ Volume=/srv/appdata/comfyui/user:/root/ComfyUI/user
 # so nothing but den talks to it. Reach it with an ssh tunnel; see
 # docs/comfyui.md.
 PublishPort=127.0.0.1:8188:8188
-# ComfyUI and ollama share the 20 GiB card. ollama keeps its model resident
-# for 30 minutes. By default ComfyUI keeps its models in VRAM until the next
+# ComfyUI and llama-swap share the 20 GiB card. llama-swap keeps its model
+# resident for 30 minutes. By default ComfyUI keeps its models in VRAM until the next
 # prompt needs the space, so whichever runs second can run out of memory.
 # --disable-smart-memory moves the models to RAM after each prompt, which
-# gives the card back to ollama. The cost is a reload from RAM at the next
+# gives the card back to llama-swap. The cost is a reload from RAM at the next
 # prompt, a few seconds; den has 60 GiB of RAM.
 Environment=CLI_ARGS=--disable-smart-memory
 
