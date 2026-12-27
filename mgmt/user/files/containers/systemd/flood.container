@@ -20,8 +20,9 @@ Volume=/srv/cache/rtorrent/rpc:/rpc
 # The same path as in rTorrent, because Flood makes and deletes files at the
 # paths that rTorrent reports.
 Volume=/mnt/storage/rtorrent:/downloads
-# The page with the den theme, which den-flood-page writes at each start.
-Volume=/srv/appdata/flood/theme/index.html:/usr/local/lib/node_modules/flood/dist/assets/index.html:ro
+# The server with the den theme in its page. den-flood-theme writes it at each
+# start.
+Volume=/srv/cache/flood/index.js:/usr/local/lib/node_modules/flood/dist/index.js:ro
 Environment=HOME=/config
 Environment=FLOOD_OPTION_RUNDIR=/config
 Environment=FLOOD_OPTION_ALLOWEDPATH=/downloads
@@ -34,7 +35,7 @@ Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 # once. FLOOD_USERNAME and FLOOD_PASSWORD are in the env file that
 # den-user-env.service writes.
 EnvironmentFile=/run/den-env/flood.env
-ExecStartPre=/usr/local/bin/den-flood-page
+ExecStartPre=/usr/local/bin/den-flood-theme
 ExecStartPost=/usr/local/bin/den-app-login flood
 Restart=always
 

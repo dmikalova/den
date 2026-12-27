@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Write the server file of Flood with the den theme in its page.
+
+Flood has no setting for a custom style, and it serves a page that is embedded
+in dist/index.js as base64. ExecStartPre= in flood.container runs this, and the
+container mounts the result. The page names hashed files of its own version, so
+it comes from the image each time and not from the repo.
+"""
+
+import base64
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+QUADLET = pathlib.Path.home() / ".config/containers/systemd/flood.container"
+DIR = pathlib.Path("/srv/cache/flood")
+DIST = "/usr/local/lib/node_modules/flood/dist"
+
+
+def from_image(image, path):
+    return subprocess.run(
+        ["podman", "run", "--rm", "--network=none", "--entrypoint=cat", image, path],
+        check=True,
+        stdout=subprocess.PIPE,
+    ).stdout
+
+
+def main():
+    image = re.search(r"^Image=(\S+)$", QUADLET.read_text(), re.M)[1]
+    server = from_image(image, f"{DIST}/index.js")
+    page = from_image(image, f"{DIST}/assets/index.html")
+    style = b"<style>\n" + (DIR / "monokai-pro-light.css").read_bytes() + b"</style>\n</head>"
+    themed = page.replace(b"</head>", style, 1)
+
+    old = base64.b64encode(page)
+    if themed != page and server.count(old) == 1:
+        server = server.replace(old, base64.b64encode(themed))
+    else:
+        # A missing theme must not stop Flood.
+        print("den-flood-theme: this Flood embeds its page differently; no theme", file=sys.stderr)
+
+    new = DIR / "index.js.new"
+    new.write_bytes(server)
+    new.chmod(0o755)
+    os.replace(new, DIR / "index.js")
+
+
+main()

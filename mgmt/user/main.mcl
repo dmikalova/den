@@ -233,20 +233,13 @@ file "/srv/appdata/rtorrent/rtorrent.rc" {
 	Depend => File["/home/dmikalova/.config/containers/systemd/rtorrent.container"],
 }
 
-# den-flood-page writes the page with the theme here.
-file "/srv/appdata/flood/theme/" {
-	state => "exists",
-	mode => "0755",
-
-	Depend => File["/srv/appdata/rtorrent/rtorrent.rc"],
-}
-
-file "/srv/appdata/flood/theme/monokai-pro-light.css" {
+# The root layer makes the directory. den-flood-theme reads the file.
+file "/srv/cache/flood/monokai-pro-light.css" {
 	state => "exists",
 	content => deploy.readfile("/files/flood/monokai-pro-light.css"),
 	mode => "0644",
 
-	Depend => File["/srv/appdata/flood/theme/"],
+	Depend => File["/srv/appdata/rtorrent/rtorrent.rc"],
 }
 
 file "/home/dmikalova/.config/containers/systemd/flood.container" {
@@ -254,7 +247,7 @@ file "/home/dmikalova/.config/containers/systemd/flood.container" {
 	content => deploy.readfile("/files/containers/systemd/flood.container"),
 	mode => "0644",
 
-	Depend => File["/srv/appdata/flood/theme/monokai-pro-light.css"],
+	Depend => File["/srv/cache/flood/monokai-pro-light.css"],
 }
 
 file "/home/dmikalova/.config/containers/systemd/slskd.container" {
@@ -359,14 +352,15 @@ exec "quadlets-v43" {
 }
 
 # Restart the vpn pod alone, without a quadlets sentinel bump. Bump this
-# sentinel for a change to rtorrent.rc, to the Flood theme or to a file of a unit in the pod.
+# sentinel for a change to rtorrent.rc, to the Flood theme or to a file of a
+# unit in the pod.
 # v4 removes the old directories, if they are empty.
-exec "vpn-pod-v7" {
+exec "vpn-pod-v8" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/gluetun.env ]; then systemctl --user reset-failed vpn-pod.service gluetun.service rtorrent.service flood.service slskd.service || true; systemctl --user restart vpn-pod.service; fi && { rm -f /srv/appdata/rtorrent/session/rtorrent.input_history; rmdir /srv/appdata/rtorrent/session /mnt/storage/downloads/soulseek/.incomplete /mnt/storage/downloads/soulseek /mnt/storage/downloads 2>/dev/null || true; } && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/vpn-pod-v* && touch /home/dmikalova/.local/state/den/vpn-pod-v7",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/gluetun.env ]; then systemctl --user reset-failed vpn-pod.service gluetun.service rtorrent.service flood.service slskd.service || true; systemctl --user restart vpn-pod.service; fi && { rm -f /srv/appdata/rtorrent/session/rtorrent.input_history; rmdir /srv/appdata/rtorrent/session /mnt/storage/downloads/soulseek/.incomplete /mnt/storage/downloads/soulseek /mnt/storage/downloads 2>/dev/null || true; } && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/vpn-pod-v* && touch /home/dmikalova/.local/state/den/vpn-pod-v8",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/vpn-pod-v7",
+	creates => "/home/dmikalova/.local/state/den/vpn-pod-v8",
 
 	Depend => Exec["quadlets-v43"],
 }
@@ -380,7 +374,7 @@ exec "beszel-v2" {
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/beszel-v2",
 
-	Depend => Exec["vpn-pod-v7"],
+	Depend => Exec["vpn-pod-v8"],
 }
 
 # Restart Paseo when its image tag changes, so a Renovate merge needs no

@@ -65,12 +65,14 @@ The light mode of Flood uses the Monokai Pro Light colors. The dark mode keeps
 the colors of Flood. Use the button at the bottom of the sidebar to change the
 mode.
 
-Flood has no setting for a custom style. At each start, `den-flood-page` takes
-the page from the Flood image, adds
-`mgmt/user/files/flood/monokai-pro-light.css`, and writes the result to
-`/srv/appdata/flood/theme/index.html`. The container mounts that file. A new
-version of Flood can add parts that the theme does not have; these keep the
-colors of Flood.
+Flood has no setting for a custom style, and its page is embedded in its server
+file. At each start, `den-flood-theme` takes that file from the Flood image,
+adds `mgmt/user/files/flood/monokai-pro-light.css` to the page, and writes the
+result to `/srv/cache/flood/index.js`. The container mounts that file.
+
+A new version of Flood can add parts that the theme does not have. These parts
+keep the colors of Flood. If `den-flood-theme` does not find the page, Flood
+starts with its own colors, and the journal of `flood.service` has a message.
 
 After a change to the theme, bump `vpn-pod` in `mgmt/user/main.mcl`.
 
