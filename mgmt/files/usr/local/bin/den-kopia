@@ -124,14 +124,15 @@ kopia policy set /mnt/storage --add-ignore='/timemachine/'
 # client deletes or moves them. See docs/vpn.md.
 kopia policy set /mnt/storage \
 	--add-ignore='/rtorrent/incomplete/' \
-	--add-ignore='/downloads/soulseek/.incomplete/'
+	--add-ignore='/slskd/incomplete/'
 
 # The policy is stored in the repository, so a rule deleted from this file
-# stays in force. This removes the old rules that skipped all of downloads and
-# the old directory of the torrents. Delete this after the next backup.
+# stays in force. This removes the old rules that skipped the directories in
+# downloads. Delete this after the next backup.
 kopia policy set /mnt/storage \
 	--remove-ignore='/downloads/' \
-	--remove-ignore='/downloads/torrents/.incomplete/'
+	--remove-ignore='/downloads/torrents/.incomplete/' \
+	--remove-ignore='/downloads/soulseek/.incomplete/'
 
 # TEMPORARY. /mnt/storage/recover holds the drives being extracted from the old
 # array; it is a second copy of data that is already somewhere else, and paying

@@ -16,22 +16,21 @@ Image=docker.io/slskd/slskd:0.26.2
 User=1000:1000
 # slskd.yml, the database and the logs.
 Volume=/srv/appdata/slskd:/app
-Volume=/mnt/storage/downloads/soulseek:/downloads
+Volume=/mnt/storage/slskd:/downloads
 # The share. Soulseek users ban a client that shares nothing. Read-only, so
 # the share cannot change the library.
 Volume=/mnt/storage/music:/music:ro
-Environment=SLSKD_DOWNLOADS_DIR=/downloads
+Environment=SLSKD_DOWNLOADS_DIR=/downloads/complete
 # Partial files, on the array and not on the NVMe. They are in the same bind
 # mount as /downloads, so the move of a complete file is a rename and not a
-# copy. Kopia and SnapRAID skip .incomplete. See docs/vpn.md.
-Environment=SLSKD_INCOMPLETE_DIR=/downloads/.incomplete
+# copy. Kopia and SnapRAID skip incomplete. See docs/vpn.md.
+Environment=SLSKD_INCOMPLETE_DIR=/downloads/incomplete
 Environment=SLSKD_SHARED_DIR=/music
-# The web login. SLSKD_PASSWORD is in the env file.
-Environment=SLSKD_USERNAME=dmikalova
 # Caddy has the certificate.
 Environment=SLSKD_NO_HTTPS=true
 # SLSKD_SLSK_USERNAME, SLSKD_SLSK_PASSWORD and SLSKD_SLSK_LISTEN_PORT, the
-# AirVPN forwarded port for Soulseek, and SLSKD_PASSWORD.
+# AirVPN forwarded port for Soulseek, and the
+# web login, SLSKD_USERNAME and SLSKD_PASSWORD.
 # den-user-env.service writes this file from the secrets path.
 EnvironmentFile=/run/den-env/slskd.env
 # .NET unpacks the app into /.net on each start.

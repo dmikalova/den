@@ -20,16 +20,16 @@ wait_for() {
 
 flood() {
   local api=http://127.0.0.1:3000/api/auth
-  : "${FLOOD_USER:?}" "${FLOOD_PASSWORD:?}"
+  : "${FLOOD_USERNAME:?}" "${FLOOD_PASSWORD:?}"
   wait_for "$api/verify"
   if [[ $(curl -sS -m 20 "$api/verify" | jq -r '.initialUser // false') == true ]]; then
     # Level 10 is an administrator.
     jq -n '{
-      username: env.FLOOD_USER, password: env.FLOOD_PASSWORD, level: 10,
+      username: env.FLOOD_USERNAME, password: env.FLOOD_PASSWORD, level: 10,
       client: {client: "rTorrent", type: "socket", version: 1, socket: "/rpc/rtorrent.sock"}
     }' | post -f -o /dev/null "$api/register"
-    echo "den-app-login: made the Flood account $FLOOD_USER"
-  elif ! jq -n '{username: env.FLOOD_USER, password: env.FLOOD_PASSWORD}' |
+    echo "den-app-login: made the Flood account $FLOOD_USERNAME"
+  elif ! jq -n '{username: env.FLOOD_USERNAME, password: env.FLOOD_PASSWORD}' |
     post -f -o /dev/null "$api/authenticate"; then
     # Flood changes a password only for a user that is logged in.
     echo "den-app-login: the Flood password is not the one in the secrets path; see docs/torrents.md" >&2
@@ -37,30 +37,34 @@ flood() {
 }
 
 beszel_auth() {
-  jq -n '{identity: env.USER_EMAIL, password: env.LOGIN_PASSWORD}' |
+  jq -n '{identity: env.LOGIN_NAME, password: env.LOGIN_PASSWORD}' |
     post -f "$1/auth-with-password"
 }
 
 beszel() {
   local api=http://127.0.0.1:8090/api/collections auth token id
   : "${USER_EMAIL:?}" "${USER_PASSWORD:?}"
-  if [[ -z ${BESZEL_PASSWORD:-} ]]; then
-    echo "den-app-login: no BESZEL_PASSWORD; the password in hub.env stays" >&2
+  if [[ -z ${BESZEL_USERNAME:-} || -z ${BESZEL_PASSWORD:-} ]]; then
+    echo "den-app-login: no BESZEL_USERNAME or BESZEL_PASSWORD; the password in hub.env stays" >&2
     return 0
   fi
   wait_for http://127.0.0.1:8090/api/health
-  if LOGIN_PASSWORD=$BESZEL_PASSWORD beszel_auth "$api/users" >/dev/null 2>&1; then
+  if LOGIN_NAME=$BESZEL_USERNAME LOGIN_PASSWORD=$BESZEL_PASSWORD beszel_auth "$api/users" >/dev/null 2>&1; then
     return 0
   fi
   # The superuser keeps the generated password in hub.env, so it can always
-  # set the password of the login.
-  auth=$(LOGIN_PASSWORD=$USER_PASSWORD beszel_auth "$api/_superusers")
+  # set the name and the password of the login. The hub has one login, the
+  # first account.
+  auth=$(LOGIN_NAME=$USER_EMAIL LOGIN_PASSWORD=$USER_PASSWORD beszel_auth "$api/_superusers")
   token=$(jq -r .token <<<"$auth")
-  id=$(curl -fsS -m 20 -H @<(printf 'Authorization: %s' "$token") "$api/users/records?perPage=500" |
-    jq -er '.items[] | select(.email == env.USER_EMAIL) | .id')
-  jq -n '{password: env.BESZEL_PASSWORD, passwordConfirm: env.BESZEL_PASSWORD}' |
+  id=$(curl -fsS -m 20 -H @<(printf 'Authorization: %s' "$token") "$api/users/records?perPage=1&sort=created" |
+    jq -er '.items[0].id')
+  jq -n '{
+    email: env.BESZEL_USERNAME, verified: true,
+    password: env.BESZEL_PASSWORD, passwordConfirm: env.BESZEL_PASSWORD
+  }' |
     post -f -o /dev/null -X PATCH -H @<(printf 'Authorization: %s' "$token") "$api/users/records/$id"
-  echo "den-app-login: set the Beszel password of $USER_EMAIL"
+  echo "den-app-login: set the Beszel login"
 }
 
 case ${1:-} in

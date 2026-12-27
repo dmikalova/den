@@ -120,15 +120,15 @@ The system den monitors is declared in `mgmt/files/srv/appdata/beszel/config.yml
 which the hub syncs into its database on every start and prunes against, so
 that file is the whole list. Nothing is registered by hand.
 
-Log in as `den@mklv.tech`. The password is `BESZEL_PASSWORD` in
+Log in with `BESZEL_USERNAME` and `BESZEL_PASSWORD` from
 `secrets/den.sops.json` in the infrastructure repo.
 
 The hub makes two accounts with that name during its first migration, from
 `USER_EMAIL` and `USER_PASSWORD`: the login, and the superuser of the PocketBase
 panel at `/_/`. `beszel-hub.sh` generates `USER_PASSWORD` and keeps it at
 `/srv/appdata/beszel/hub.env`. At each start of the hub, `den-app-login` uses the
-superuser to give the login the password from the secrets path. To change the
-password, change it in the infrastructure repo, then restart `den-secrets`,
+superuser to give the login the name and the password from the secrets path. To
+change them, change them in the infrastructure repo, then restart `den-secrets`,
 `den-user-env` and `beszel`.
 
 The array members and parity are separate filesystems, so the agent unit names

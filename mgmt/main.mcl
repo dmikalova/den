@@ -1174,14 +1174,14 @@ file "/etc/systemd/system/den-user-env.service" {
 # exist yet, so list only the units of the quadlets that exist. quadlets.sh
 # starts keyforge-data-index after the env file is there.
 # Restart only the units whose env file this version changes: a restart of
-# Paseo stops its agents. v10 restarts none: the user layer runs next, and
-# the vpn-pod and beszel sentinels there restart the units that v10 changes.
-exec "den-user-env-units-v10" {
+# Paseo stops its agents. v11 restarts none: the user layer runs next, and
+# the vpn-pod and beszel sentinels there restart the units that v11 changes.
+exec "den-user-env-units-v11" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v10",
+	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v11",
 	shell => "/bin/bash",
-	creates => "/var/lib/den/den-user-env-units-v10",
+	creates => "/var/lib/den/den-user-env-units-v11",
 
 	Depend => File["/etc/systemd/system/den-user-env.service"],
 }
@@ -1192,19 +1192,20 @@ file "/usr/local/bin/den-app-login" {
 	content => deploy.readfile("/files/usr/local/bin/den-app-login"),
 	mode => "0755",
 
-	Depend => Exec["den-user-env-units-v10"],
+	Depend => Exec["den-user-env-units-v11"],
 }
 
-# The ground under the vpn pod. rTorrent, Flood and slskd keep their state on
-# /srv/appdata, which is backed up. The downloads are on the array, and the
+# The ground under the vpn pod. Flood and slskd keep their state on
+# /srv/appdata, which is backed up. The downloads and the session of rTorrent
+# are on the array, and the
 # user layer makes those directories. The RPC socket of rTorrent runs shell
 # commands, so its directory is 0700. See docs/vpn.md.
-exec "vpn-dirs-v3" {
+exec "vpn-dirs-v4" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "install -d -o dmikalova -g dmikalova -m 0755 /srv/appdata/rtorrent /srv/appdata/rtorrent/session /srv/appdata/flood /srv/appdata/slskd /srv/cache/rtorrent && install -d -o dmikalova -g dmikalova -m 0700 /srv/cache/rtorrent/rpc && rm -f /var/lib/den/vpn-dirs-v* && touch /var/lib/den/vpn-dirs-v3",
+	cmd => "install -d -o dmikalova -g dmikalova -m 0755 /srv/appdata/rtorrent /srv/appdata/flood /srv/appdata/slskd /srv/cache/rtorrent && install -d -o dmikalova -g dmikalova -m 0700 /srv/cache/rtorrent/rpc && rm -f /var/lib/den/vpn-dirs-v* && touch /var/lib/den/vpn-dirs-v4",
 	shell => "/bin/bash",
-	creates => "/var/lib/den/vpn-dirs-v3",
+	creates => "/var/lib/den/vpn-dirs-v4",
 
 	Depend => File["/usr/local/bin/den-app-login"],
 }
@@ -1220,7 +1221,7 @@ exec "keyforge-data-dirs-v2" {
 	shell => "/bin/bash",
 	creates => "/var/lib/den/keyforge-data-dirs-v2",
 
-	Depend => Exec["vpn-dirs-v3"],
+	Depend => Exec["vpn-dirs-v4"],
 }
 
 # The ground under the ComfyUI quadlet. The user profile is on /srv/appdata,

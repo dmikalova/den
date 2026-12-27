@@ -29,9 +29,9 @@ Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
 [Service]
 # Flood lets the first visitor make the admin account, so den makes it at
-# once. FLOOD_PASSWORD is in the env file that den-user-env.service writes.
+# once. FLOOD_USERNAME and FLOOD_PASSWORD are in the env file that
+# den-user-env.service writes.
 EnvironmentFile=/run/den-env/flood.env
-Environment=FLOOD_USER=dmikalova
 ExecStartPost=/usr/local/bin/den-app-login flood
 Restart=always
 

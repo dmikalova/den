@@ -12,7 +12,7 @@ memory. The image is our own build of the upstream project, from the
 
 ## Add a torrent
 
-1. Log in to Flood as `dmikalova`. The password is `FLOOD_PASSWORD` in
+1. Log in to Flood with `FLOOD_USERNAME` and `FLOOD_PASSWORD` from
    `secrets/den.sops.json` in the infrastructure repo.
 2. Add a `.torrent` file or a URL. Keep the destination `/downloads/complete`.
 
@@ -20,6 +20,7 @@ memory. The image is our own build of the upstream project, from the
 | ----------------------- | ---------------------------- | ----------------------------- |
 | `/downloads/complete`   | `~/data/rtorrent/complete`   | complete torrents, which seed |
 | `/downloads/incomplete` | `~/data/rtorrent/incomplete` | torrents that still download  |
+| (none)                  | `~/data/rtorrent/session`    | the `.torrent` files          |
 
 rTorrent downloads to `incomplete`. When the torrent is complete, rTorrent
 moves it to `complete` and continues to seed it. `~/data` is a link to
@@ -57,14 +58,26 @@ through the RPC after a change.
 
 ## State
 
-| Data                             | Path on den                     | Kopia |
-| -------------------------------- | ------------------------------- | ----- |
-| The torrents and the resume data | `/srv/appdata/rtorrent/session` | yes   |
-| The Flood account and settings   | `/srv/appdata/flood`            | yes   |
-| The RPC socket                   | `/srv/cache/rtorrent/rpc`       | no    |
+| Data                                 | Path on den                     | Kopia |
+| ------------------------------------ | ------------------------------- | ----- |
+| The `.torrent` files and resume data | `/mnt/storage/rtorrent/session` | yes   |
+| The Flood account and settings       | `/srv/appdata/flood`            | yes   |
+| The RPC socket                       | `/srv/cache/rtorrent/rpc`       | no    |
 
 rTorrent saves the session every 20 minutes, when a torrent is complete, and
 at a stop.
+
+## Disk load
+
+The partial files are on the array, not on the NVMe. rTorrent has no write
+cache of its own, but Linux keeps the new data in RAM for about 30 seconds and
+then writes it in order. In a test in December 2026, a 555 MB download made
+about 700 writes to one drive, and the file had 3 extents.
+
+A large torrent that downloads slowly can make more small writes. To look for
+this, run `filefrag` on the file in `/mnt/diskN/data`. If this becomes a
+problem, put `incomplete` on the NVMe. The move to `complete` is then a copy,
+which must not block rTorrent.
 
 ## Private trackers
 
@@ -72,14 +85,14 @@ Before you add the first torrent from RED or OPS, make sure that rTorrent
 0.16.32 is on the client allowlist of the tracker. Do this again before each
 bump of the rTorrent image. Only members can read the lists.
 
-## Change the Flood password
+## Change the Flood login
 
 `den-app-login` makes the Flood account at the first start. It cannot change
-the password of an account that exists.
+an account that exists.
 
-1. Change `FLOOD_PASSWORD` in `secrets/den.sops.json` in the infrastructure
+1. Change `FLOOD_USERNAME` or `FLOOD_PASSWORD` in `secrets/den.sops.json` in the infrastructure
    repo, and push.
-2. Write the new value on den:
+2. Write the new values on den:
 
    ```sh
    ssh den sudo systemctl restart den-secrets.service den-user-env.service

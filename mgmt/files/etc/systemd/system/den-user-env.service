@@ -47,8 +47,11 @@ LoadCredential=slskd.SLSKD_SLSK_LISTEN_PORT:/run/den/secrets/AIRVPN_SOULSEEK_POR
 LoadCredential=slskd.SLSKD_SLSK_USERNAME:/run/den/secrets/SOULSEEK_USERNAME
 LoadCredential=slskd.SLSKD_SLSK_PASSWORD:/run/den/secrets/SOULSEEK_PASSWORD
 # The web logins. slskd reads its own, and den-app-login sets the other two.
+LoadCredential=slskd.SLSKD_USERNAME:/run/den/secrets/SLSKD_USERNAME
 LoadCredential=slskd.SLSKD_PASSWORD:/run/den/secrets/SLSKD_PASSWORD
+LoadCredential=flood.FLOOD_USERNAME:/run/den/secrets/FLOOD_USERNAME
 LoadCredential=flood.FLOOD_PASSWORD:/run/den/secrets/FLOOD_PASSWORD
+LoadCredential=beszel.BESZEL_USERNAME:/run/den/secrets/BESZEL_USERNAME
 LoadCredential=beszel.BESZEL_PASSWORD:/run/den/secrets/BESZEL_PASSWORD
 
 # tmpfs, so the files never reach the disk. The directory is readable, and

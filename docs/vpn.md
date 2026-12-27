@@ -16,10 +16,10 @@ the tunnel and a firewall in that namespace. The firewall drops all traffic
 that does not go through the tunnel. Thus if the tunnel is down, the apps
 have no network, and their traffic does not leak to the home address.
 
-| App   | URL                           | Local port | User        | Password in `den.sops.json` |
-| ----- | ----------------------------- | ---------- | ----------- | --------------------------- |
-| Flood | `https://flood.den.mklv.tech` | `3000`     | `dmikalova` | `FLOOD_PASSWORD`            |
-| slskd | `https://slskd.den.mklv.tech` | `5030`     | `dmikalova` | `SLSKD_PASSWORD`            |
+| App   | URL                           | Local port | Login in `den.sops.json`            |
+| ----- | ----------------------------- | ---------- | ----------------------------------- |
+| Flood | `https://flood.den.mklv.tech` | `3000`     | `FLOOD_USERNAME`, `FLOOD_PASSWORD`  |
+| slskd | `https://slskd.den.mklv.tech` | `5030`     | `SLSKD_USERNAME`, `SLSKD_PASSWORD`  |
 
 The local ports listen on 127.0.0.1 only. Caddy is the path in.
 
@@ -56,14 +56,14 @@ Each app follows the [storage areas](storage.md).
 
 | Path in the container                     | Path on den                                   | Kopia | SnapRAID |
 | ----------------------------------------- | --------------------------------------------- | ----- | -------- |
-| rTorrent `/session`                       | `/srv/appdata/rtorrent/session`               | yes   | no       |
+| rTorrent `/session`                       | `/mnt/storage/rtorrent/session`               | yes   | no       |
 | rTorrent and Flood `/rpc`                 | `/srv/cache/rtorrent/rpc`                     | no    | no       |
 | rTorrent and Flood `/downloads/complete`  | `/mnt/storage/rtorrent/complete`              | yes   | yes      |
 | rTorrent `/downloads/incomplete`          | `/mnt/storage/rtorrent/incomplete`            | no    | no       |
 | Flood `/config`                           | `/srv/appdata/flood`                          | yes   | no       |
 | slskd `/app`                              | `/srv/appdata/slskd`                          | yes   | no       |
-| slskd `/downloads`                        | `/mnt/storage/downloads/soulseek`             | yes   | yes      |
-| slskd `/downloads/.incomplete`            | `/mnt/storage/downloads/soulseek/.incomplete` | no    | no       |
+| slskd `/downloads/complete`               | `/mnt/storage/slskd/complete`                 | yes   | yes      |
+| slskd `/downloads/incomplete`             | `/mnt/storage/slskd/incomplete`               | no    | no       |
 | slskd `/music`                            | `/mnt/storage/music`, read-only               | yes   | yes      |
 
 Kopia backs up the complete downloads. A file from Soulseek can be hard to
@@ -114,7 +114,9 @@ copies them into the `den-host` secret:
 | (both ports)         |                           | `AIRVPN_FORWARDED_PORTS`         | gluetun `FIREWALL_VPN_INPUT_PORTS`         |
 | `soulseek.sops.json` | `USERNAME`                | `SOULSEEK_USERNAME`              | slskd `SLSKD_SLSK_USERNAME`                |
 | `soulseek.sops.json` | `PASSWORD`                | `SOULSEEK_PASSWORD`              | slskd `SLSKD_SLSK_PASSWORD`                |
+| `den.sops.json`      | `FLOOD_USERNAME`          | `FLOOD_USERNAME`                 | (none), `den-app-login` reads it           |
 | `den.sops.json`      | `FLOOD_PASSWORD`          | `FLOOD_PASSWORD`                 | (none), `den-app-login` reads it           |
+| `den.sops.json`      | `SLSKD_USERNAME`          | `SLSKD_USERNAME`                 | slskd `SLSKD_USERNAME`                     |
 | `den.sops.json`      | `SLSKD_PASSWORD`          | `SLSKD_PASSWORD`                 | slskd `SLSKD_PASSWORD`                     |
 | `airvpn.sops.json`   | `SPARE_PORTS`             | (none)                           | (none)                                     |
 
