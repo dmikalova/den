@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "3 days",
+  "quadlet": {
+    "managerFilePatterns": ["/\\.container$/"]
+  },
+  "packageRules": [
+    {
+      "description": "The other images have no restart step for a bump. Bump them by hand.",
+      "matchManagers": ["quadlet"],
+      "matchPackageNames": ["!ghcr.io/dmikalova/paseo"],
+      "enabled": false
+    },
+    {
+      "description": "Our own release needs no wait.",
+      "matchPackageNames": ["ghcr.io/dmikalova/paseo"],
+      "minimumReleaseAge": null
+    }
+  ]
+}

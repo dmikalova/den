@@ -312,6 +312,19 @@ exec "quadlets-v43" {
 	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container"],
 }
 
+# Restart Paseo when its image tag changes, so a Renovate merge needs no
+# sentinel bump.
+exec "paseo-image" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => deploy.readfile("/files/scripts/paseo-image.sh"),
+	ifcmd => deploy.readfile("/files/scripts/paseo-image-stale.sh"),
+	shell => "/bin/bash",
+	ifshell => "/bin/bash",
+
+	Depend => Exec["quadlets-v43"],
+}
+
 # Start the locales quadlet without a quadlets sentinel bump. A bump
 # restarts every quadlet, the deck crawler too. The daemon reload installs
 # the unit and restarts no running unit. Bump this sentinel for a change to

@@ -132,11 +132,14 @@ Then bump the version of `den-user-env-units` in `mgmt/main.mcl`.
 
 ## Update the image
 
-Change the `Image=` tag in both `.container` files. Renovate does this later,
-when it runs on this repo. `den-reconcile` writes the new quadlet files. Bump
-the `quadlets` version in
-`mgmt/user/main.mcl` and in `mgmt/user/files/scripts/quadlets.sh`, so that
-the instances restart on the new image.
+Renovate opens a pull request after the paseo repo releases an image. Merge the
+pull request. `den-reconcile` writes the new quadlet files. The `paseo-image`
+step in `mgmt/user/main.mcl` then restarts each instance on the new image. A
+restart stops the running agents.
+
+For a change to a `.container` file that keeps the image tag, bump the
+`quadlets` version in `mgmt/user/main.mcl` and in
+`mgmt/user/files/scripts/quadlets.sh`.
 
 ## Log in to Antigravity
 
