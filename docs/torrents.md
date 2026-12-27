@@ -34,8 +34,9 @@ moves it to `complete` and continues to seed it. `~/data` is a link to
   complete, rTorrent does not move the torrent. It seeds from `incomplete`.
   Kopia and SnapRAID skip that directory.
 
-A magnet link for a public torrent can fail, because DHT is off. Use the
-`.torrent` file.
+Use the `.torrent` file, not a magnet link, for a private tracker. A magnet
+link does not show the private flag until rTorrent has the metadata, so
+rTorrent can use DHT before that.
 
 ## Configuration
 
@@ -44,7 +45,9 @@ container mounts it read-only. A setting that you change in Flood for
 rTorrent is lost at the next restart. Change the file, then bump `vpn-pod` in
 `mgmt/user/main.mcl`.
 
-- DHT and PEX are off, because the private trackers forbid them.
+- DHT and PEX are on for public torrents. Private trackers forbid them.
+  rTorrent uses neither for a torrent with the private flag, which private
+  trackers set in their `.torrent` files.
 - The port is the AirVPN forwarded port, from `RT_PORT`.
 - The RPC of rTorrent can run shell commands. It is a unix socket in
   `/srv/cache/rtorrent/rpc`, and only rTorrent and Flood mount it. Do not open

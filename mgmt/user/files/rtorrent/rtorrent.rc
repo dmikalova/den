@@ -23,9 +23,15 @@ network.listen.port.random.set = no
 # barrier.
 network.bind_device.ipv4.set = tun0
 
-# Private trackers forbid DHT and PEX.
-dht.mode.set = disable
-protocol.pex.set = no
+# Private trackers forbid DHT and PEX. rTorrent skips both for a torrent with
+# the private flag, so they serve public torrents only. In auto mode, DHT runs
+# only while a public torrent is active.
+dht.mode.set = auto
+protocol.pex.set = yes
+# A new session knows no DHT nodes, and the names need the tunnel's DNS.
+schedule = dht_nodes_1, 10, 3600, "dht.add_node=dht.transmissionbt.com:6881"
+schedule = dht_nodes_2, 10, 3600, "dht.add_node=router.bittorrent.com:6881"
+schedule = dht_nodes_3, 10, 3600, "dht.add_node=dht.libtorrent.org:25401"
 protocol.encryption.set = allow_incoming, try_outgoing, enable_retry
 trackers.use_udp.set = yes
 
