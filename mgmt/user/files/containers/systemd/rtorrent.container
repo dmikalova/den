@@ -23,7 +23,7 @@ Volume=/srv/appdata/rtorrent/session:/session
 # The RPC socket. It can run shell commands in this container, so only Flood
 # mounts the same directory.
 Volume=/srv/cache/rtorrent/rpc:/rpc
-Volume=/mnt/storage/downloads/torrents:/downloads
+Volume=/mnt/storage/rtorrent:/downloads
 # RT_PORT, the AirVPN forwarded port for torrents. den-user-env.service writes
 # this file from the secrets path.
 EnvironmentFile=/run/den-env/rtorrent.env

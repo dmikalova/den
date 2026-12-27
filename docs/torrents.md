@@ -14,19 +14,24 @@ memory. The image is our own build of the upstream project, from the
 
 1. Log in to Flood as `dmikalova`. The password is `FLOOD_PASSWORD` in
    `secrets/den.sops.json` in the infrastructure repo.
-2. Add a `.torrent` file or a URL. Keep the destination `/downloads`.
+2. Add a `.torrent` file or a URL. Keep the destination `/downloads/complete`.
 
-rTorrent downloads to `/downloads/.incomplete`. When the torrent is complete,
-rTorrent moves it to `/downloads` and continues to seed it. On den, this is
-`/mnt/storage/downloads/torrents`.
+| Path in Flood           | Path on den                  | Contents                      |
+| ----------------------- | ---------------------------- | ----------------------------- |
+| `/downloads/complete`   | `~/data/rtorrent/complete`   | complete torrents, which seed |
+| `/downloads/incomplete` | `~/data/rtorrent/incomplete` | torrents that still download  |
+
+rTorrent downloads to `incomplete`. When the torrent is complete, rTorrent
+moves it to `complete` and continues to seed it. `~/data` is a link to
+`/mnt/storage`.
 
 - If you select a different destination, the torrent stays there from the
   start.
-- If the data is in `/downloads` before you add the torrent, rTorrent checks
-  the data and seeds it in place.
-- If a different file with the same name is in `/downloads` when the download
-  is complete, rTorrent does not move the torrent. It seeds from
-  `.incomplete`. Kopia and SnapRAID skip that directory.
+- If the data is in `complete` before you add the torrent, rTorrent checks the
+  data and seeds it in place.
+- If a different file with the same name is in `complete` when the download is
+  complete, rTorrent does not move the torrent. It seeds from `incomplete`.
+  Kopia and SnapRAID skip that directory.
 
 A magnet link for a public torrent can fail, because DHT is off. Use the
 `.torrent` file.

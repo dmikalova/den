@@ -1175,7 +1175,7 @@ file "/etc/systemd/system/den-user-env.service" {
 # starts keyforge-data-index after the env file is there.
 # Restart only the units whose env file this version changes: a restart of
 # Paseo stops its agents. v10 restarts none: the user layer runs next, and
-# vpn-pod-v2 and beszel-v1 there restart the units that v10 changes.
+# the vpn-pod and beszel sentinels there restart the units that v10 changes.
 exec "den-user-env-units-v10" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
@@ -1196,11 +1196,9 @@ file "/usr/local/bin/den-app-login" {
 }
 
 # The ground under the vpn pod. rTorrent, Flood and slskd keep their state on
-# /srv/appdata, which is backed up. The partial files are on the array, in
-# .incomplete in each download directory. The user layer makes the rest. The
-# RPC socket of rTorrent runs shell commands, so its directory is 0700. The
-# settings of qBittorrent, which rTorrent replaced, are left for a manual
-# delete. See docs/vpn.md.
+# /srv/appdata, which is backed up. The downloads are on the array, and the
+# user layer makes those directories. The RPC socket of rTorrent runs shell
+# commands, so its directory is 0700. See docs/vpn.md.
 exec "vpn-dirs-v3" {
 	Meta:retry => 3,
 	Meta:delay => 15000,

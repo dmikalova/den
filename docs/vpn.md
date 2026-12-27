@@ -58,8 +58,8 @@ Each app follows the [storage areas](storage.md).
 | ----------------------------------------- | --------------------------------------------- | ----- | -------- |
 | rTorrent `/session`                       | `/srv/appdata/rtorrent/session`               | yes   | no       |
 | rTorrent and Flood `/rpc`                 | `/srv/cache/rtorrent/rpc`                     | no    | no       |
-| rTorrent and Flood `/downloads`           | `/mnt/storage/downloads/torrents`             | yes   | yes      |
-| rTorrent `/downloads/.incomplete`         | `/mnt/storage/downloads/torrents/.incomplete` | no    | no       |
+| rTorrent and Flood `/downloads/complete`  | `/mnt/storage/rtorrent/complete`              | yes   | yes      |
+| rTorrent `/downloads/incomplete`          | `/mnt/storage/rtorrent/incomplete`            | no    | no       |
 | Flood `/config`                           | `/srv/appdata/flood`                          | yes   | no       |
 | slskd `/app`                              | `/srv/appdata/slskd`                          | yes   | no       |
 | slskd `/downloads`                        | `/mnt/storage/downloads/soulseek`             | yes   | yes      |
@@ -71,12 +71,12 @@ find again, because it depends on one user that is online and shares it. The
 rule that skips files that can be downloaded again is for files from a known
 source, such as model weights. It is not for downloads from peers.
 
-Kopia and SnapRAID do not back up the partial files in `.incomplete`. The
+Kopia and SnapRAID do not back up the partial files. The
 partial files change at each write, and the client deletes them or moves them
 when the download is complete.
 
 The partial files are on the array, not on the NVMe. A large torrent does not
-use space on the NVMe. Each `.incomplete` directory is in the same bind mount
+use space on the NVMe. Each directory of partial files is in the same bind mount
 as its complete files. Thus the move of a complete file is a rename in the
 mergerfs pool, not a copy.
 
@@ -84,9 +84,9 @@ Snapper takes snapshots of the data disks, and it cannot skip a directory.
 A daily snapshot can hold a partial file. If you delete a partial download,
 its space comes back when the snapshot expires, after 3 months at most.
 
-A private torrent must stay in `downloads/torrents` to seed. Import the music
+A private torrent must stay in `rtorrent/complete` to seed. Import the music
 that you keep into `/mnt/storage/music`. Kopia stores a file only once, so a
-copy in `downloads` and in `music` does not cost twice.
+copy in `rtorrent` and in `music` does not cost twice.
 
 slskd shares `/mnt/storage/music`. Soulseek users ban a client that shares
 nothing.

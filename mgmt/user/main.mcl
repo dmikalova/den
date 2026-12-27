@@ -256,23 +256,29 @@ file "/mnt/storage/downloads/" {
 	Depend => File["/home/dmikalova/.config/containers/systemd/slskd.container"],
 }
 
-file "/mnt/storage/downloads/torrents/" {
+file "/mnt/storage/rtorrent/" {
 	state => "exists",
 
 	Depend => File["/mnt/storage/downloads/"],
 }
 
-# The partial files of rTorrent. Kopia and SnapRAID skip .incomplete.
-file "/mnt/storage/downloads/torrents/.incomplete/" {
+file "/mnt/storage/rtorrent/complete/" {
 	state => "exists",
 
-	Depend => File["/mnt/storage/downloads/torrents/"],
+	Depend => File["/mnt/storage/rtorrent/"],
+}
+
+# The partial files. Kopia and SnapRAID skip this directory.
+file "/mnt/storage/rtorrent/incomplete/" {
+	state => "exists",
+
+	Depend => File["/mnt/storage/rtorrent/complete/"],
 }
 
 file "/mnt/storage/downloads/soulseek/" {
 	state => "exists",
 
-	Depend => File["/mnt/storage/downloads/torrents/.incomplete/"],
+	Depend => File["/mnt/storage/rtorrent/incomplete/"],
 }
 
 # The partial files of slskd.
@@ -331,13 +337,13 @@ exec "quadlets-v43" {
 
 # Restart the vpn pod alone, without a quadlets sentinel bump. Bump this
 # sentinel for a change to rtorrent.rc or to a file of a unit in the pod.
-# rTorrent replaced qBittorrent, and mgmt does not delete the old quadlet.
-exec "vpn-pod-v2" {
+# v3 removes the old directory of the torrents, if it is empty.
+exec "vpn-pod-v3" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && { systemctl --user stop qbittorrent.service 2>/dev/null || true; } && rm -f /home/dmikalova/.config/containers/systemd/qbittorrent.container && systemctl --user daemon-reload && if [ -f /run/den-env/gluetun.env ]; then systemctl --user reset-failed vpn-pod.service gluetun.service rtorrent.service flood.service slskd.service || true; systemctl --user restart vpn-pod.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/vpn-pod-v* && touch /home/dmikalova/.local/state/den/vpn-pod-v2",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/gluetun.env ]; then systemctl --user reset-failed vpn-pod.service gluetun.service rtorrent.service flood.service slskd.service || true; systemctl --user restart vpn-pod.service; fi && { rmdir /mnt/storage/downloads/torrents/.incomplete /mnt/storage/downloads/torrents 2>/dev/null || true; } && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/vpn-pod-v* && touch /home/dmikalova/.local/state/den/vpn-pod-v3",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/vpn-pod-v2",
+	creates => "/home/dmikalova/.local/state/den/vpn-pod-v3",
 
 	Depend => Exec["quadlets-v43"],
 }
@@ -351,7 +357,7 @@ exec "beszel-v1" {
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/beszel-v1",
 
-	Depend => Exec["vpn-pod-v2"],
+	Depend => Exec["vpn-pod-v3"],
 }
 
 # Restart Paseo when its image tag changes, so a Renovate merge needs no

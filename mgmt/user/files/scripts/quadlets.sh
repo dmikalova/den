@@ -25,10 +25,6 @@ systemctl --user stop ollama.service 2>/dev/null || true
 rm -f "${HOME}/.config/containers/systemd/ollama.container"
 rm -rf "${HOME}/.config/containers/systemd/ollama.container.d"
 
-# rTorrent replaced qBittorrent, in the same way.
-systemctl --user stop qbittorrent.service 2>/dev/null || true
-rm -f "${HOME}/.config/containers/systemd/qbittorrent.container"
-
 systemctl --user daemon-reload
 
 # /srv/appdata/beszel and the hub's key pair are made by the host layer, so

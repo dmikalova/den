@@ -39,21 +39,21 @@ pieces.memory.max.set = 2048M
 pieces.hash.on_completion.set = yes
 system.umask.set = 0022
 
-# A new torrent for /downloads starts in .incomplete, which Kopia and SnapRAID
-# skip, and moves out when it is complete. The default cannot be .incomplete
-# itself: rTorrent refuses a directory that contains the default. A torrent
-# added with a different directory stays there.
-directory.default.set = /downloads
-method.insert = d.den_final, private|simple, "cat=/downloads/,(d.name)"
+# A new torrent for /downloads/complete starts in /downloads/incomplete, which
+# Kopia and SnapRAID skip, and moves when it is complete. The default is the
+# complete directory, so that Flood offers it. A torrent added with a different
+# directory stays there.
+directory.default.set = /downloads/complete
+method.insert = d.den_final, private|simple, "cat=/downloads/complete/,(d.name)"
 
-# If the data is in /downloads already, leave the torrent there to seed it.
-method.insert = d.den_start, private|simple, "branch=(execute.nothrow,test,-e,(d.den_final)),\"d.directory.set=/downloads/.incomplete\""
-method.set_key = event.download.inserted_new, den_start, "branch=\"or={(string.equals,(d.directory),/downloads),(string.equals,(d.directory),(d.den_final))}\",d.den_start="
+# If the data is in complete already, leave the torrent there to seed it.
+method.insert = d.den_start, private|simple, "branch=(execute.nothrow,test,-e,(d.den_final)),\"d.directory.set=/downloads/incomplete\""
+method.set_key = event.download.inserted_new, den_start, "branch=\"or={(string.equals,(d.directory),/downloads/complete),(string.equals,(d.directory),(d.den_final))}\",d.den_start="
 
 # The move is a rename in one bind mount, so it does not fail half way. It
-# stops, with the torrent left in place, if the name exists in /downloads. mv
+# stops, with the torrent left in place, if the name exists in complete. mv
 # alone would nest or overwrite. rTorrent refuses a new directory after the
 # files have moved, so the directory changes first.
-method.insert = d.den_part, private|simple, "cat=/downloads/.incomplete/,(d.name)"
-method.insert = d.den_move, private|simple, "execute.throw=test,!,-e,(d.den_final); d.directory.set=/downloads; execute.throw=mv,-T,(d.den_part),(d.den_final); d.save_full_session="
-method.set_key = event.download.finished, den_move, "branch=(string.starts_with,(d.directory),/downloads/.incomplete),d.den_move="
+method.insert = d.den_part, private|simple, "cat=/downloads/incomplete/,(d.name)"
+method.insert = d.den_move, private|simple, "execute.throw=test,!,-e,(d.den_final); d.directory.set=/downloads/complete; execute.throw=mv,-T,(d.den_part),(d.den_final); d.save_full_session="
+method.set_key = event.download.finished, den_move, "branch=(string.starts_with,(d.directory),/downloads/incomplete),d.den_move="

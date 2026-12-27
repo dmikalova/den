@@ -19,7 +19,7 @@ Volume=/srv/appdata/flood:/config
 Volume=/srv/cache/rtorrent/rpc:/rpc
 # The same path as in rTorrent, because Flood makes and deletes files at the
 # paths that rTorrent reports.
-Volume=/mnt/storage/downloads/torrents:/downloads
+Volume=/mnt/storage/rtorrent:/downloads
 Environment=HOME=/config
 Environment=FLOOD_OPTION_RUNDIR=/config
 Environment=FLOOD_OPTION_ALLOWEDPATH=/downloads
