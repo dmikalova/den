@@ -120,18 +120,16 @@ The system den monitors is declared in `mgmt/files/srv/appdata/beszel/config.yml
 which the hub syncs into its database on every start and prunes against, so
 that file is the whole list. Nothing is registered by hand.
 
-There is no login either. `AUTO_LOGIN` authorises every request as the hub's
-admin account, which `USER_EMAIL` and `USER_PASSWORD` create during the hub's
-first migration. Reaching the hub at all already means passing Caddy's tailnet
-check and ufw, and the hub binds loopback, so a password form would be a second
-lock on the same door and one more thing to restore after a rebuild.
+Log in as `den@mklv.tech`. The password is `BESZEL_PASSWORD` in
+`secrets/den.sops.json` in the infrastructure repo.
 
-The password is still generated, by `beszel-hub.sh`, and kept at
-`/srv/appdata/beszel/hub.env`. Nobody types it. It exists so there is a way
-back in if `AUTO_LOGIN` is ever removed.
-
-`AUTO_LOGIN` is not in Beszel's documented environment variables, only in
-`internal/hub/api.go`. Check it still exists when bumping the image.
+The hub makes two accounts with that name during its first migration, from
+`USER_EMAIL` and `USER_PASSWORD`: the login, and the superuser of the PocketBase
+panel at `/_/`. `beszel-hub.sh` generates `USER_PASSWORD` and keeps it at
+`/srv/appdata/beszel/hub.env`. At each start of the hub, `den-app-login` uses the
+superuser to give the login the password from the secrets path. To change the
+password, change it in the infrastructure repo, then restart `den-secrets`,
+`den-user-env` and `beszel`.
 
 The array members and parity are separate filesystems, so the agent unit names
 them in `EXTRA_FILESYSTEMS`. Without that only the mergerfs pool is reported

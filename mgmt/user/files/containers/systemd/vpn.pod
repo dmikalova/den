@@ -1,6 +1,6 @@
 [Unit]
 Description=The vpn pod, whose only way out is the AirVPN tunnel
-# gluetun, qBittorrent and slskd share this pod's network namespace. gluetun
+# gluetun, rTorrent, Flood and slskd share this pod's network namespace. gluetun
 # holds the tunnel and the firewall in it, so the apps have no route out that
 # does not go through AirVPN. See docs/vpn.md.
 ConditionPathExists=/run/den-env/gluetun.env
@@ -18,8 +18,8 @@ DNS=127.0.0.1
 # IPv4 only. pasta copies the Tailscale IPv6 address of den into the pod, and
 # a tunnel to an IPv6 server never answers from that address.
 Network=pasta:--ipv4-only
-# Loopback only. Caddy is the way in, at qbittorrent.den.mklv.tech and
+# Loopback only. Caddy is the way in, at flood.den.mklv.tech and
 # slskd.den.mklv.tech. The gluetun firewall also has to let these ports in;
 # see FIREWALL_INPUT_PORTS in gluetun.container.
-PublishPort=127.0.0.1:8080:8080
+PublishPort=127.0.0.1:3000:3000
 PublishPort=127.0.0.1:5030:5030

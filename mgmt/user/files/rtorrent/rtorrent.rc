@@ -1,0 +1,59 @@
+# rTorrent's whole configuration. den owns this file, and the container mounts
+# it read-only, so nothing that a UI changes outlives a restart. See
+# docs/torrents.md.
+
+# The session holds the torrents and their resume data. systemd runs one
+# rTorrent only, and a lock that a crash leaves behind blocks the next start.
+session.path.set = /session
+session.use_lock.set = no
+session.on_completion.set = yes
+schedule = session_save, 1200, 1200, ((session.save))
+
+# The RPC can run shell commands, and the vpn pod shares one network. So it is
+# a socket in a directory that only rTorrent and Flood mount. Never open a
+# TCP port for it.
+network.scgi.open_local = /rpc/rtorrent.sock
+execute.throw = chmod, 0600, /rpc/rtorrent.sock
+
+# RT_PORT is the AirVPN forwarded port. The tracker must announce that port,
+# so it is never random.
+network.listen.port.range.set = (cat, (system.env, RT_PORT), "-", (system.env, RT_PORT))
+network.listen.port.random.set = no
+# The gluetun firewall already blocks every other route. This is the second
+# barrier.
+network.bind_device.ipv4.set = tun0
+
+# Private trackers forbid DHT and PEX.
+dht.mode.set = disable
+protocol.pex.set = no
+protocol.encryption.set = allow_incoming, try_outgoing, enable_retry
+trackers.use_udp.set = yes
+
+# Sized for thousands of seeding torrents. The container's nofile limit is
+# above the total. rTorrent divides the total between peers and files.
+system.sockets.max_size.set = 16384
+system.sockets.files.min_alloc.set = 2048
+throttle.max_uploads.global.set = 400
+throttle.max_downloads.global.set = 100
+pieces.memory.max.set = 2048M
+pieces.hash.on_completion.set = yes
+system.umask.set = 0022
+
+# A new torrent for /downloads starts in .incomplete, which Kopia and SnapRAID
+# skip, and moves out when it is complete. The default cannot be .incomplete
+# itself: rTorrent refuses a directory that contains the default. A torrent
+# added with a different directory stays there.
+directory.default.set = /downloads
+method.insert = d.den_final, private|simple, "cat=/downloads/,(d.name)"
+
+# If the data is in /downloads already, leave the torrent there to seed it.
+method.insert = d.den_start, private|simple, "branch=(execute.nothrow,test,-e,(d.den_final)),\"d.directory.set=/downloads/.incomplete\""
+method.set_key = event.download.inserted_new, den_start, "branch=\"or={(string.equals,(d.directory),/downloads),(string.equals,(d.directory),(d.den_final))}\",d.den_start="
+
+# The move is a rename in one bind mount, so it does not fail half way. It
+# stops, with the torrent left in place, if the name exists in /downloads. mv
+# alone would nest or overwrite. rTorrent refuses a new directory after the
+# files have moved, so the directory changes first.
+method.insert = d.den_part, private|simple, "cat=/downloads/.incomplete/,(d.name)"
+method.insert = d.den_move, private|simple, "execute.throw=test,!,-e,(d.den_final); d.directory.set=/downloads; execute.throw=mv,-T,(d.den_part),(d.den_final); d.save_full_session="
+method.set_key = event.download.finished, den_move, "branch=(string.starts_with,(d.directory),/downloads/.incomplete),d.den_move="

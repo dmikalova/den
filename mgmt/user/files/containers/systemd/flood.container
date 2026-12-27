@@ -1,0 +1,39 @@
+[Unit]
+Description=Flood, the web interface of rTorrent
+RequiresMountsFor=/srv/appdata /srv/cache /mnt/storage
+ConditionPathExists=/run/den-env/flood.env
+# Flood is in the pod for the RPC socket and the shared downloads path, and it
+# fetches a torrent URL through the tunnel.
+BindsTo=gluetun.service
+After=gluetun.service rtorrent.service
+Wants=rtorrent.service
+
+[Container]
+ContainerName=flood
+Pod=vpn.pod
+# Pinned.
+Image=docker.io/jesec/flood:4.20.1
+User=1000:1000
+# The login, the interface settings and the history graphs.
+Volume=/srv/appdata/flood:/config
+Volume=/srv/cache/rtorrent/rpc:/rpc
+# The same path as in rTorrent, because Flood makes and deletes files at the
+# paths that rTorrent reports.
+Volume=/mnt/storage/downloads/torrents:/downloads
+Environment=HOME=/config
+Environment=FLOOD_OPTION_RUNDIR=/config
+Environment=FLOOD_OPTION_ALLOWEDPATH=/downloads
+# The pod is IPv4 only. The image default is ::.
+Environment=FLOOD_OPTION_HOST=0.0.0.0
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+
+[Service]
+# Flood lets the first visitor make the admin account, so den makes it at
+# once. FLOOD_PASSWORD is in the env file that den-user-env.service writes.
+EnvironmentFile=/run/den-env/flood.env
+Environment=FLOOD_USER=dmikalova
+ExecStartPost=/usr/local/bin/den-app-login flood
+Restart=always
+
+[Install]
+WantedBy=default.target

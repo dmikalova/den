@@ -26,14 +26,13 @@ Environment=SLSKD_DOWNLOADS_DIR=/downloads
 # copy. Kopia and SnapRAID skip .incomplete. See docs/vpn.md.
 Environment=SLSKD_INCOMPLETE_DIR=/downloads/.incomplete
 Environment=SLSKD_SHARED_DIR=/music
-# No login form, for the same reason as Beszel: the port binds loopback and
-# Caddy admits the tailnet only.
-Environment=SLSKD_NO_AUTH=true
+# The web login. SLSKD_PASSWORD is in the env file.
+Environment=SLSKD_USERNAME=dmikalova
 # Caddy has the certificate.
 Environment=SLSKD_NO_HTTPS=true
 # SLSKD_SLSK_USERNAME, SLSKD_SLSK_PASSWORD and SLSKD_SLSK_LISTEN_PORT, the
-# AirVPN forwarded port for Soulseek. den-user-env.service writes this file
-# from the secrets path.
+# AirVPN forwarded port for Soulseek, and SLSKD_PASSWORD.
+# den-user-env.service writes this file from the secrets path.
 EnvironmentFile=/run/den-env/slskd.env
 # .NET unpacks the app into /.net on each start.
 Tmpfs=/.net:rw,exec,nosuid,nodev,size=256m

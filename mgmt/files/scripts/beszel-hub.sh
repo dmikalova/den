@@ -28,9 +28,9 @@ chown dmikalova:dmikalova "${key}" "${key}.pub"
 chmod 0600 "${key}"
 chmod 0644 "${key}.pub"
 
-# Random, and never typed: AUTO_LOGIN means the login form is never reached.
-# Kept rather than discarded so there is a way back in if AUTO_LOGIN is ever
-# turned off, and never regenerated, because only the first start reads it.
+# Random, and never typed. The hub gives it to the superuser and to the login
+# at the first start. den-app-login then uses the superuser to give the login
+# the password from the secrets path, so this one is never regenerated.
 if [[ ! -f ${env_file} ]]; then
   printf 'USER_PASSWORD=%s\n' "$(openssl rand -hex 24)" >"${env_file}"
 fi

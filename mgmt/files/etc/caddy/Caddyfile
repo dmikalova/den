@@ -60,11 +60,11 @@ den.mklv.tech, *.den.mklv.tech {
 		reverse_proxy 127.0.0.1:6768
 	}
 
-	# The vpn pod publishes both. qBittorrent has its own password. slskd
-	# has none, like Beszel. See docs/vpn.md.
-	@qbittorrent host qbittorrent.den.mklv.tech
-	handle @qbittorrent {
-		reverse_proxy 127.0.0.1:8080
+	# The vpn pod publishes both, and each has its own login. Flood is the
+	# interface of rTorrent. See docs/vpn.md.
+	@flood host flood.den.mklv.tech
+	handle @flood {
+		reverse_proxy 127.0.0.1:3000
 	}
 
 	@slskd host slskd.den.mklv.tech

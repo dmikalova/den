@@ -1,0 +1,41 @@
+[Unit]
+Description=rTorrent, behind the AirVPN tunnel
+# The session is on /srv/appdata, the RPC socket on /srv/cache and the
+# downloads on the array. A missing bind source would be made as an empty
+# directory.
+RequiresMountsFor=/srv/appdata /srv/cache /mnt/storage
+ConditionPathExists=/run/den-env/rtorrent.env
+# No tunnel, no torrents. gluetun.service starts this again when it is back.
+BindsTo=gluetun.service
+After=gluetun.service
+
+[Container]
+ContainerName=rtorrent
+Pod=vpn.pod
+# Pinned. Our build of upstream rTorrent, from the dmikalova/rtorrent repo.
+# Check the RED and OPS client allowlists before a bump.
+Image=ghcr.io/dmikalova/rtorrent:0.1.0
+# keep-id in vpn.pod maps dmikalova to UID 1000, so the files on den are owned
+# by dmikalova.
+User=1000:1000
+Volume=/srv/appdata/rtorrent/rtorrent.rc:/config/rtorrent.rc:ro
+Volume=/srv/appdata/rtorrent/session:/session
+# The RPC socket. It can run shell commands in this container, so only Flood
+# mounts the same directory.
+Volume=/srv/cache/rtorrent/rpc:/rpc
+Volume=/mnt/storage/downloads/torrents:/downloads
+# RT_PORT, the AirVPN forwarded port for torrents. den-user-env.service writes
+# this file from the secrets path.
+EnvironmentFile=/run/den-env/rtorrent.env
+# Each open torrent file is one descriptor, and so is each peer.
+Ulimit=nofile=65536:65536
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+# A stop writes the session of each torrent and tells the trackers.
+StopTimeout=110
+
+[Service]
+Restart=always
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target

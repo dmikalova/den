@@ -7,7 +7,7 @@ After=network-online.target
 Wants=network-online.target
 # The apps run while the tunnel runs. A restart of gluetun stops them (they
 # bind to this unit) and this starts them again.
-Upholds=qbittorrent.service slskd.service
+Upholds=rtorrent.service flood.service slskd.service
 
 [Container]
 ContainerName=gluetun
@@ -39,7 +39,7 @@ Environment=WIREGUARD_MTU=1320
 Environment=HEALTH_TARGET_ADDRESSES=1.1.1.1:443,8.8.8.8:443
 # The web interfaces, from pasta on the pod side. The firewall blocks every
 # other port that does not come through the tunnel.
-Environment=FIREWALL_INPUT_PORTS=8080,5030
+Environment=FIREWALL_INPUT_PORTS=3000,5030
 # The default 1000 makes gluetun add a user to /etc/passwd, which is
 # read-only. Root is in the image already. Only OpenVPN uses this user.
 Environment=PUID=0

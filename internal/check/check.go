@@ -90,6 +90,11 @@ func List(user string) []Check {
 		// quadlet and displays. Both have to be up for metrics to exist.
 		{"metrics agent running", `systemctl is-active beszel-agent`},
 		{"metrics answering", `curl -fsS -o /dev/null http://127.0.0.1:8090/`},
+		// An anonymous request gets an empty list, not a 401.
+		{
+			"metrics ask for a login",
+			`[ "$(curl -fsS http://127.0.0.1:8090/api/collections/systems/records | jq .totalItems)" = 0 ]`,
+		},
 
 		// Two instances of the agent orchestrator, personal and work.
 		{"paseo answering", `curl -fsS -o /dev/null http://127.0.0.1:6767/api/health`},
@@ -100,7 +105,7 @@ func List(user string) []Check {
 		{"comfyui answering", `curl -fsS -o /dev/null http://127.0.0.1:8188/system_stats`},
 
 		// rTorrent maps its files MAP_SHARED, which mergerfs refuses while
-		// cache.files=off. See docs/plans/rtorrent-flood.md.
+		// cache.files=off. See docs/torrents.md.
 		{
 			"mergerfs keeps mmap",
 			`v=$(getfattr --only-values -n user.mergerfs.cache.files /mnt/storage/.mergerfs) && ` +
@@ -114,11 +119,35 @@ func List(user string) []Check {
 			"vpn tunnel healthy",
 			`[ "$(podman inspect gluetun --format '{{.State.Health.Status}}')" = healthy ]`,
 		},
-		{"qbittorrent answering", `curl -sS -o /dev/null http://127.0.0.1:8080/`},
+		{"rtorrent answering", rtorrentVersion},
+		// A 401 is the pass: it proves that the app is up and that the login
+		// is on.
+		{"flood asks for a login", status("http://127.0.0.1:3000/api/client/connection-test", 401)},
+		{"slskd asks for a login", status("http://127.0.0.1:5030/api/v0/application", 401)},
 		{"slskd answering", `curl -fsS -o /dev/null http://127.0.0.1:5030/health`},
-		{"qbittorrent egress is the vpn", egressNotHome("qbittorrent")},
+		// The rTorrent image has no HTTP client. Flood shares its network.
+		{"torrent egress is the vpn", egressNotHome("flood")},
 		{"slskd egress is the vpn", egressNotHome("slskd")},
 	}...)
+}
+
+// rtorrentVersion asks rTorrent for its version over the RPC socket. The
+// socket takes an SCGI request: the header as a netstring, then the XML. The
+// AppArmor profile of nc on Ubuntu blocks the socket, so this uses python3.
+const rtorrentVersion = `python3 -c '
+import socket
+body = b"<methodCall><methodName>system.client_version</methodName></methodCall>"
+head = b"CONTENT_LENGTH\0%d\0SCGI\0001\0" % len(body)
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(10)
+s.connect("/srv/cache/rtorrent/rpc/rtorrent.sock")
+s.sendall(b"%d:%s,%s" % (len(head), head, body))
+assert b"<string>" in s.makefile("rb").read()
+'`
+
+// status passes when url answers with the HTTP status code.
+func status(url string, code int) string {
+	return fmt.Sprintf(`[ "$(curl -s -o /dev/null -w '%%{http_code}' %s)" = %d ]`, url, code)
 }
 
 // egressNotHome asks a container and den for their public addresses. Both

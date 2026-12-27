@@ -25,6 +25,10 @@ systemctl --user stop ollama.service 2>/dev/null || true
 rm -f "${HOME}/.config/containers/systemd/ollama.container"
 rm -rf "${HOME}/.config/containers/systemd/ollama.container.d"
 
+# rTorrent replaced qBittorrent, in the same way.
+systemctl --user stop qbittorrent.service 2>/dev/null || true
+rm -f "${HOME}/.config/containers/systemd/qbittorrent.container"
+
 systemctl --user daemon-reload
 
 # /srv/appdata/beszel and the hub's key pair are made by the host layer, so
@@ -71,7 +75,7 @@ done
 # condition on the env file. A restart of the pod stops every container in it
 # and starts them again on the new files, gluetun first.
 if [ -f /run/den-env/gluetun.env ]; then
-  systemctl --user reset-failed vpn-pod.service gluetun.service qbittorrent.service slskd.service || true
+  systemctl --user reset-failed vpn-pod.service gluetun.service rtorrent.service flood.service slskd.service || true
   systemctl --user restart vpn-pod.service
 else
   echo "quadlets: /run/den-env/gluetun.env is missing; the vpn pod starts at the next boot" >&2
