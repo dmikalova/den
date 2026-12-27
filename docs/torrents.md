@@ -59,6 +59,21 @@ The names of the settings changed in rTorrent 0.16. Many guides show the old
 names. Some old names still load and have no effect, so read the value back
 through the RPC after a change.
 
+## Theme
+
+The light mode of Flood uses the Monokai Pro Light colors. The dark mode keeps
+the colors of Flood. Use the button at the bottom of the sidebar to change the
+mode.
+
+Flood has no setting for a custom style. At each start, `den-flood-page` takes
+the page from the Flood image, adds
+`mgmt/user/files/flood/monokai-pro-light.css`, and writes the result to
+`/srv/appdata/flood/theme/index.html`. The container mounts that file. A new
+version of Flood can add parts that the theme does not have; these keep the
+colors of Flood.
+
+After a change to the theme, bump `vpn-pod` in `mgmt/user/main.mcl`.
+
 ## State
 
 | Data                                 | Path on den                     | Kopia |

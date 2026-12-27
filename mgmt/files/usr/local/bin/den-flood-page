@@ -1,0 +1,23 @@
+#!/bin/bash
+# Write the page of Flood with the den theme in it. Flood has no setting for a
+# custom style.
+#
+# Run by ExecStartPre= in flood.container, which mounts the result over the
+# page of the image. The page names hashed files of its own version, so it
+# comes from the image each time and not from the repo.
+set -euo pipefail
+
+quadlet=${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd/flood.container
+theme=/srv/appdata/flood/theme
+page=/usr/local/lib/node_modules/flood/dist/assets/index.html
+
+image=$(sed -n 's/^Image=//p' "$quadlet")
+html=$(podman run --rm --network=none --entrypoint=cat "$image" "$page")
+[[ $html == *"</head>"* ]]
+
+{
+  printf '%s\n<style>\n' "${html%%</head>*}"
+  cat "$theme/monokai-pro-light.css"
+  printf '</style>\n</head>%s\n' "${html#*</head>}"
+} >"$theme/index.html.new"
+mv "$theme/index.html.new" "$theme/index.html"

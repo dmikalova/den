@@ -1195,6 +1195,15 @@ file "/usr/local/bin/den-app-login" {
 	Depend => Exec["den-user-env-units-v11"],
 }
 
+# Puts the den theme in the page of Flood. Its quadlet runs it at each start.
+file "/usr/local/bin/den-flood-page" {
+	state => "exists",
+	content => deploy.readfile("/files/usr/local/bin/den-flood-page"),
+	mode => "0755",
+
+	Depend => File["/usr/local/bin/den-app-login"],
+}
+
 # The ground under the vpn pod. Flood and slskd keep their state on
 # /srv/appdata, which is backed up. The downloads and the session of rTorrent
 # are on the array, and the
@@ -1207,7 +1216,7 @@ exec "vpn-dirs-v4" {
 	shell => "/bin/bash",
 	creates => "/var/lib/den/vpn-dirs-v4",
 
-	Depend => File["/usr/local/bin/den-app-login"],
+	Depend => File["/usr/local/bin/den-flood-page"],
 }
 
 # The ground under the keyforge-data deck crawler. The raw store is on
