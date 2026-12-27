@@ -73,16 +73,17 @@ The values are in `secrets/paseo.sops.json` in the infrastructure repo. `DM_`
 is the personal instance and `GS_` is the work instance. The infrastructure
 repo copies them into the `den-host` secret:
 
-| Key in `paseo.sops.json`     | Key in `den-host`                    | Variable in the container |
-| ---------------------------- | ------------------------------------ | ------------------------- |
-| `DM_PASSWORD`                | `PASEO_PASSWORD`                     | `PASEO_PASSWORD`          |
-| `DM_CLAUDE_CODE_OAUTH_TOKEN` | `PASEO_CLAUDE_CODE_OAUTH_TOKEN`      | `CLAUDE_CODE_OAUTH_TOKEN` |
-| `DM_GH_TOKEN`                | `PASEO_GH_TOKEN`                     | `GH_TOKEN`                |
-| `DM_NOTION_TOKEN`            | `PASEO_NOTION_TOKEN`                 | `NOTION_TOKEN`            |
-| `GS_PASSWORD`                | `PASEO_WORK_PASSWORD`                | `PASEO_PASSWORD`          |
-| `GS_CLAUDE_CODE_OAUTH_TOKEN` | `PASEO_WORK_CLAUDE_CODE_OAUTH_TOKEN` | `CLAUDE_CODE_OAUTH_TOKEN` |
-| `GS_GH_TOKEN`                | `PASEO_WORK_GH_TOKEN`                | `GH_TOKEN`                |
-| `GS_NOTION_TOKEN`            | `PASEO_WORK_NOTION_TOKEN`            | `NOTION_TOKEN`            |
+| Key in `paseo.sops.json`     | Key in `den-host`                    | Variable in the container       |
+| ---------------------------- | ------------------------------------ | ------------------------------- |
+| `DM_PASSWORD`                | `PASEO_PASSWORD`                     | `PASEO_PASSWORD`                |
+| `DM_CLAUDE_CODE_OAUTH_TOKEN` | `PASEO_CLAUDE_CODE_OAUTH_TOKEN`      | `CLAUDE_CODE_OAUTH_TOKEN`       |
+| `DM_GH_TOKEN`                | `PASEO_GH_TOKEN`                     | `GH_TOKEN`                      |
+| `DM_NOTION_TOKEN`            | `PASEO_NOTION_TOKEN`                 | `NOTION_TOKEN`                  |
+| `DM_ANTHROPIC_API_KEY`       | `PASEO_ANTHROPIC_API_KEY`            | `PASEO_SETUP_ANTHROPIC_API_KEY` |
+| `GS_PASSWORD`                | `PASEO_WORK_PASSWORD`                | `PASEO_PASSWORD`                |
+| `GS_CLAUDE_CODE_OAUTH_TOKEN` | `PASEO_WORK_CLAUDE_CODE_OAUTH_TOKEN` | `CLAUDE_CODE_OAUTH_TOKEN`       |
+| `GS_GH_TOKEN`                | `PASEO_WORK_GH_TOKEN`                | `GH_TOKEN`                      |
+| `GS_NOTION_TOKEN`            | `PASEO_WORK_NOTION_TOKEN`            | `NOTION_TOKEN`                  |
 
 - `PASEO_PASSWORD` is the password for the web UI.
 - `CLAUDE_CODE_OAUTH_TOKEN` comes from `claude setup-token`. It uses the
@@ -94,6 +95,10 @@ repo copies them into the `den-host` secret:
   Notion MCP server to Claude Code and to `agy` with it. Share each page that
   agents need with the integration. If the value is empty, the instance has no
   Notion server.
+
+- `PASEO_SETUP_ANTHROPIC_API_KEY` is a Claude Console API key, for the personal
+  instance only. It spends the monthly API credit of the plan. An empty value
+  turns the `credit` provider off.
 
 The commit signing key is a den secret, not a Paseo secret. Other systems can
 use the same key. It is the `id_dmikalova` SSH key in `secrets/ssh.sops.json`
