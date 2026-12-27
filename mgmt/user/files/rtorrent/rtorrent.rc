@@ -65,5 +65,6 @@ method.insert = d.den_move, private|simple, "execute.throw=test,!,-e,(d.den_fina
 method.set_key = event.download.finished, den_move, "branch=(string.starts_with,(d.directory),/downloads/incomplete),d.den_move="
 
 # rTorrent saves the metadata of a magnet link as <hash>.meta, then loads the
-# torrent from it and keeps the file. The session has its own copy.
-method.set_key = event.download.inserted_new, den_meta, "branch=(string.ends_with,(d.tied_to_file),.meta),d.delete_tied="
+# torrent from it and keeps the file. The session has its own copy. Flood
+# clears d.tied_to_file, so d.delete_tied does not find the file.
+method.set_key = event.download.inserted_new, den_meta, "execute.nothrow=rm,-f,(cat,/downloads/incomplete/,(d.hash),.meta),(cat,(d.directory),/,(d.hash),.meta)"
