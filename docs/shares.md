@@ -30,10 +30,14 @@ traffic does not go through a relay. WireGuard on the Ryzen 7 7700 encrypts at
 several Gbps, which is more than the LAN and the drives can supply. If
 `tailscale status` shows `relay` at home, fix that.
 
-| Share         | Path                       | Notes                                          |
-| ------------- | -------------------------- | ---------------------------------------------- |
-| `storage`     | `/mnt/storage`             | the pooled array; `timemachine` is vetoed here |
-| `timemachine` | `/mnt/storage/timemachine` | 2 TB cap, 0700                                 |
+| Share         | Path                       | Notes                                                      |
+| ------------- | -------------------------- | ---------------------------------------------------------- |
+| `storage`     | `/mnt/storage`             | the pooled array; `timemachine` and `.DS_Store` are vetoed |
+| `timemachine` | `/mnt/storage/timemachine` | 2 TB cap, 0700                                             |
+
+Clients cannot see or create a `.DS_Store` file on `storage`, so Finder does
+not save per-folder view settings there. `delete veto files` is on, so a
+client can delete a folder that still holds an old `.DS_Store` on disk.
 
 ## Connect
 
