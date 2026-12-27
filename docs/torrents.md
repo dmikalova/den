@@ -74,7 +74,7 @@ A new version of Flood can add parts that the theme does not have. These parts
 keep the colors of Flood. If `den-flood-theme` does not find the page, Flood
 starts with its own colors, and the journal of `flood.service` has a message.
 
-After a change to the theme, bump `vpn-pod` in `mgmt/user/main.mcl`.
+After a change to the theme, bump `flood` in `mgmt/user/main.mcl`.
 
 ## State
 

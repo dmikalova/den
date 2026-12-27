@@ -352,8 +352,7 @@ exec "quadlets-v43" {
 }
 
 # Restart the vpn pod alone, without a quadlets sentinel bump. Bump this
-# sentinel for a change to rtorrent.rc, to the Flood theme or to a file of a
-# unit in the pod.
+# sentinel for a change to rtorrent.rc or to a file of a unit in the pod.
 # v4 removes the old directories, if they are empty.
 exec "vpn-pod-v8" {
 	Meta:retry => 3,
@@ -365,6 +364,18 @@ exec "vpn-pod-v8" {
 	Depend => Exec["quadlets-v43"],
 }
 
+# Restart Flood alone, so that rTorrent continues its downloads. Bump this
+# sentinel for a change to the Flood theme or to flood.container.
+exec "flood-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/flood.env ]; then systemctl --user reset-failed flood.service || true; systemctl --user restart flood.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/flood-v* && touch /home/dmikalova/.local/state/den/flood-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/flood-v1",
+
+	Depend => Exec["vpn-pod-v8"],
+}
+
 # Restart Beszel alone, for the same reason. Bump this sentinel for a change to
 # beszel.container.
 exec "beszel-v2" {
@@ -374,7 +385,7 @@ exec "beszel-v2" {
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/beszel-v2",
 
-	Depend => Exec["vpn-pod-v8"],
+	Depend => Exec["flood-v1"],
 }
 
 # Restart Paseo when its image tag changes, so a Renovate merge needs no
