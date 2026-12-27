@@ -493,3 +493,40 @@ exec "comfyui-v1" {
 
 	Depend => File["/srv/appdata/comfyui/user/"],
 }
+
+# Jellyfin, the video streaming server. It shares the card with llama-swap. See
+# docs/jellyfin.md.
+file "/home/dmikalova/.config/containers/systemd/jellyfin.container" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/jellyfin.container"),
+	mode => "0644",
+
+	Depend => Exec["comfyui-v1"],
+}
+
+# The same exception to the shared hardening as llama-swap. See the file for why.
+file "/home/dmikalova/.config/containers/systemd/jellyfin.container.d/" {
+	state => "exists",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/jellyfin.container"],
+}
+
+file "/home/dmikalova/.config/containers/systemd/jellyfin.container.d/10-writable-rootfs.conf" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/jellyfin.container.d/10-writable-rootfs.conf"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/jellyfin.container.d/"],
+}
+
+# Start Jellyfin without a quadlets sentinel bump, for the same reason as
+# ComfyUI. Bump this sentinel for a change to the files of this quadlet.
+exec "jellyfin-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/jellyfin.env ]; then systemctl --user reset-failed jellyfin.service || true; systemctl --user restart jellyfin.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/jellyfin-v* && touch /home/dmikalova/.local/state/den/jellyfin-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/jellyfin-v1",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/jellyfin.container.d/10-writable-rootfs.conf"],
+}

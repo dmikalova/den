@@ -55,6 +55,15 @@ systemctl --user restart llama-swap.service
 systemctl --user reset-failed comfyui.service || true
 systemctl --user restart comfyui.service
 
+# Jellyfin shares the card too. Its login is in an env file that
+# den-user-env.service writes.
+if [ -f /run/den-env/jellyfin.env ]; then
+  systemctl --user reset-failed jellyfin.service || true
+  systemctl --user restart jellyfin.service
+else
+  echo "quadlets: /run/den-env/jellyfin.env is missing; jellyfin starts at the next boot" >&2
+fi
+
 # Paseo reads its secrets from an env file that den-user-env.service writes.
 # On a new install that file comes at the first boot with the sealed key, and
 # [Install] starts Paseo then. Until that boot, there is nothing to start.

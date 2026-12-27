@@ -51,6 +51,8 @@ LoadCredential=slskd.SLSKD_USERNAME:/run/den/secrets/SLSKD_USERNAME
 LoadCredential=slskd.SLSKD_PASSWORD:/run/den/secrets/SLSKD_PASSWORD
 LoadCredential=flood.FLOOD_USERNAME:/run/den/secrets/FLOOD_USERNAME
 LoadCredential=flood.FLOOD_PASSWORD:/run/den/secrets/FLOOD_PASSWORD
+LoadCredential=jellyfin.JELLYFIN_USERNAME:/run/den/secrets/JELLYFIN_USERNAME
+LoadCredential=jellyfin.JELLYFIN_PASSWORD:/run/den/secrets/JELLYFIN_PASSWORD
 LoadCredential=beszel.BESZEL_USERNAME:/run/den/secrets/BESZEL_USERNAME
 LoadCredential=beszel.BESZEL_PASSWORD:/run/den/secrets/BESZEL_PASSWORD
 

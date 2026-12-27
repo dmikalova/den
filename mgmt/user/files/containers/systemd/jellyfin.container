@@ -1,0 +1,39 @@
+[Unit]
+Description=Jellyfin, the video streaming server
+# A missing bind source would otherwise be made as an empty directory, and
+# Jellyfin would remove every video from its library.
+RequiresMountsFor=/srv/appdata /srv/cache /mnt/storage
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/run/den-env/jellyfin.env
+
+[Container]
+ContainerName=jellyfin
+# Pinned. Only the newest stable version gets security fixes.
+Image=docker.io/jellyfin/jellyfin:12.4
+# CDI, the same as llama-swap. The GPU converts a video that the phone cannot
+# play. The CDI hook also needs a writable rootfs, which is in
+# jellyfin.container.d/.
+AddDevice=nvidia.com/gpu=all
+# The accounts, the library database and the settings.
+Volume=/srv/appdata/jellyfin:/config
+# The images and the converted video.
+Volume=/srv/cache/jellyfin:/cache
+# Read-only, because rTorrent seeds these files.
+Volume=/mnt/storage/rtorrent/complete:/media/downloads:ro
+Environment=JELLYFIN_PublishedServerUrl=https://jellyfin.den.mklv.tech
+# Loopback only. Caddy publishes it on the tailnet.
+PublishPort=127.0.0.1:8096:8096
+
+[Service]
+# Jellyfin lets the first visitor make the admin account, so den makes it at
+# once. JELLYFIN_USERNAME and JELLYFIN_PASSWORD are in the env file that
+# den-user-env.service writes.
+EnvironmentFile=/run/den-env/jellyfin.env
+ExecStartPost=/usr/local/bin/den-app-login jellyfin
+Restart=always
+# The first start pulls the image, which is about two gigabytes.
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

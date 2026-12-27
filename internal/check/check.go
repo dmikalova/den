@@ -104,6 +104,11 @@ func List(user string) []Check {
 		// models directory is read and the card is found.
 		{"comfyui answering", `curl -fsS -o /dev/null http://127.0.0.1:8188/system_stats`},
 
+		// The video server. A 401 proves that the setup is complete: before
+		// that, anyone can make the admin account.
+		{"jellyfin answering", `[ "$(curl -fsS http://127.0.0.1:8096/health)" = Healthy ]`},
+		{"jellyfin asks for a login", status("http://127.0.0.1:8096/System/Info", 401)},
+
 		// rTorrent maps its files MAP_SHARED, which mergerfs refuses while
 		// cache.files=off. See docs/torrents.md.
 		{

@@ -67,6 +67,13 @@ den.mklv.tech, *.den.mklv.tech {
 		reverse_proxy 127.0.0.1:3000
 	}
 
+	# Off the tailnet, the phone apps reach this through Tailscale. See
+	# docs/jellyfin.md.
+	@jellyfin host jellyfin.den.mklv.tech
+	handle @jellyfin {
+		reverse_proxy 127.0.0.1:8096
+	}
+
 	@slskd host slskd.den.mklv.tech
 	handle @slskd {
 		reverse_proxy 127.0.0.1:5030
