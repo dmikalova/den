@@ -1172,12 +1172,14 @@ file "/etc/systemd/system/den-user-env.service" {
 # apps after it writes them. try-restart fails on a unit that does not
 # exist yet, so list only the units of the quadlets that exist. quadlets.sh
 # starts keyforge-data-index after the env file is there.
-exec "den-user-env-units-v8" {
+# Restart only the units whose env file this version changes: a restart of
+# Paseo stops its agents.
+exec "den-user-env-units-v9" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service && systemctl --user --machine=dmikalova@.host try-restart paseo.service paseo-work.service keyforge-data.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v8",
+	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service && systemctl --user --machine=dmikalova@.host reset-failed vpn-pod.service gluetun.service qbittorrent.service slskd.service; systemctl --user --machine=dmikalova@.host restart vpn-pod.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v9",
 	shell => "/bin/bash",
-	creates => "/var/lib/den/den-user-env-units-v8",
+	creates => "/var/lib/den/den-user-env-units-v9",
 
 	Depend => File["/etc/systemd/system/den-user-env.service"],
 }
@@ -1194,7 +1196,7 @@ exec "vpn-dirs-v2" {
 	shell => "/bin/bash",
 	creates => "/var/lib/den/vpn-dirs-v2",
 
-	Depend => Exec["den-user-env-units-v8"],
+	Depend => Exec["den-user-env-units-v9"],
 }
 
 # The ground under the keyforge-data deck crawler. The raw store is on

@@ -37,6 +37,15 @@ LoadCredential=keyforge-data.KFDATA_GCP_CREDENTIALS:/run/den/secrets/KEYFORGE_DA
 # The Postgres URL of the keyforge_data role. The crawler writes deck_delta
 # and reads the refresh queue, and the index build reads the delta cursor.
 LoadCredential=keyforge-data.KFDATA_DATABASE_URL:/run/den/secrets/KEYFORGE_DATA_DATABASE_URL
+# The vpn pod. The quadlets of gluetun, qBittorrent and slskd read these.
+LoadCredential=gluetun.WIREGUARD_PRIVATE_KEY:/run/den/secrets/AIRVPN_WIREGUARD_PRIVATE_KEY
+LoadCredential=gluetun.WIREGUARD_PRESHARED_KEY:/run/den/secrets/AIRVPN_WIREGUARD_PRESHARED_KEY
+LoadCredential=gluetun.WIREGUARD_ADDRESSES:/run/den/secrets/AIRVPN_WIREGUARD_ADDRESSES
+LoadCredential=gluetun.FIREWALL_VPN_INPUT_PORTS:/run/den/secrets/AIRVPN_FORWARDED_PORTS
+LoadCredential=qbittorrent.QBT_TORRENTING_PORT:/run/den/secrets/AIRVPN_TORRENT_PORT
+LoadCredential=slskd.SLSKD_SLSK_LISTEN_PORT:/run/den/secrets/AIRVPN_SOULSEEK_PORT
+LoadCredential=slskd.SLSKD_SLSK_USERNAME:/run/den/secrets/SOULSEEK_USERNAME
+LoadCredential=slskd.SLSKD_SLSK_PASSWORD:/run/den/secrets/SOULSEEK_PASSWORD
 
 # tmpfs, so the files never reach the disk. The directory is readable, and
 # each file is 0600 and owned by the user that runs the app.
