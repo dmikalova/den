@@ -140,6 +140,79 @@ func TestMountUnits(t *testing.T) {
 	}
 }
 
+// rTorrent maps its files MAP_SHARED, which mergerfs refuses while cache.files
+// is off, and off is the deprecated direct_io alias. The pool must keep
+// cache.files set for the guard to pass.
+func TestMergerfsKeepsMmap(t *testing.T) {
+	unit := readFile(
+		t,
+		filepath.Join(root, "mgmt", "files", "etc", "systemd", "system", "mnt-storage.mount"),
+	)
+
+	cases := []struct {
+		name string
+		unit string
+		// wantOK is false when the unit must fail the guard: no cache.files,
+		// or one that is off.
+		wantOK bool
+	}{
+		{"the real unit keeps cache.files partial", unit, true},
+		{
+			"the real unit with cache.files=off",
+			strings.Replace(unit, "cache.files=partial", "cache.files=off", 1),
+			false,
+		},
+		{
+			"the real unit without cache.files",
+			strings.Replace(unit, "cache.files=partial,", "", 1),
+			false,
+		},
+		{
+			"the real unit with the deprecated direct_io alias",
+			strings.Replace(unit, "cache.files=partial", "direct_io", 1),
+			false,
+		},
+		{
+			"a comment naming cache.files with no option set",
+			strings.Replace(unit, "cache.files=partial", "# cache.files=partial", 1),
+			false,
+		},
+	}
+	for _, c := range cases {
+		got, err := cacheFiles(c.unit)
+		// The guard passes only with a cache.files that is set and not off.
+		passes := err == nil && got != "" && got != "off"
+		if passes != c.wantOK {
+			t.Errorf(
+				"%s: passes = %v, want %v (cacheFiles = %q, err = %v)",
+				c.name,
+				passes,
+				c.wantOK,
+				got,
+				err,
+			)
+		}
+	}
+}
+
+// cacheFiles returns the cache.files option a mount unit sets. A unit that
+// sets no cache.files fails: rTorrent needs shared mmap.
+func cacheFiles(unit string) (string, error) {
+	for line := range strings.SplitSeq(unit, "\n") {
+		name := strings.TrimSpace(line)
+		if strings.HasPrefix(name, "#") || !strings.HasPrefix(name, "Options=") {
+			continue
+		}
+		for opt := range strings.SplitSeq(strings.TrimPrefix(name, "Options="), ",") {
+			if v, ok := strings.CutPrefix(strings.TrimSpace(opt), "cache.files="); ok {
+				return v, nil
+			}
+		}
+		return "", fmt.Errorf("no cache.files in Options=")
+	}
+	return "", fmt.Errorf("no Options= line in unit")
+}
+
 // Snapper keeps a timeline of exactly the areas marked Snapshots.
 func TestSnapperConfigs(t *testing.T) {
 	dir := filepath.Join(root, "mgmt", "files", "etc", "snapper", "configs")

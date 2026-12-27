@@ -31,6 +31,21 @@ func TestListFollowsTheUser(t *testing.T) {
 	}
 }
 
+func TestMergerfsKeepsMmapCheck(t *testing.T) {
+	for _, c := range List("someone") {
+		if c.Name != "mergerfs keeps mmap" {
+			continue
+		}
+		want := `v=$(getfattr --only-values -n user.mergerfs.cache.files /mnt/storage/.mergerfs) && ` +
+			`[ -n "$v" ] && [ "$v" != off ]`
+		if c.Test != want {
+			t.Errorf("check %q test = %q, want %q", c.Name, c.Test, want)
+		}
+		return
+	}
+	t.Errorf("the check list has no check named %q", "mergerfs keeps mmap")
+}
+
 func TestParse(t *testing.T) {
 	out := "ok\troot on @\nfail\tswap active\nLast login: today\nok\tlinger enabled\n"
 	got := Parse(out)

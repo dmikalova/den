@@ -13,6 +13,7 @@ import "os"
 # The whole host package set. If this list grows much past twenty, something
 # that should be a container has leaked into the host.
 pkg [
+	"attr",
 	"btrfs-progs",
 	"fuse-overlayfs",
 	"lm-sensors",

@@ -99,6 +99,14 @@ func List(user string) []Check {
 		// models directory is read and the card is found.
 		{"comfyui answering", `curl -fsS -o /dev/null http://127.0.0.1:8188/system_stats`},
 
+		// rTorrent maps its files MAP_SHARED, which mergerfs refuses while
+		// cache.files=off. See docs/plans/rtorrent-flood.md.
+		{
+			"mergerfs keeps mmap",
+			`v=$(getfattr --only-values -n user.mergerfs.cache.files /mnt/storage/.mergerfs) && ` +
+				`[ -n "$v" ] && [ "$v" != off ]`,
+		},
+
 		// The vpn pod. A healthy tunnel is not enough: the point is that the
 		// apps leave through it, so each one is asked for its address and it
 		// must not be den's. See docs/vpn.md.
