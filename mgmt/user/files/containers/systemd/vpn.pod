@@ -15,6 +15,9 @@ UserNS=keep-id:uid=1000,gid=1000
 # gluetun's own resolver, which sends every query through the tunnel. The
 # default is the pasta resolver, which the gluetun firewall blocks.
 DNS=127.0.0.1
+# IPv4 only. pasta copies the Tailscale IPv6 address of den into the pod, and
+# a tunnel to an IPv6 server never answers from that address.
+Network=pasta:--ipv4-only
 # Loopback only. Caddy is the way in, at qbittorrent.den.mklv.tech and
 # slskd.den.mklv.tech. The gluetun firewall also has to let these ports in;
 # see FIREWALL_INPUT_PORTS in gluetun.container.

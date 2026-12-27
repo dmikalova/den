@@ -312,6 +312,18 @@ exec "quadlets-v43" {
 	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container"],
 }
 
+# Restart the vpn pod alone, without a quadlets sentinel bump. Bump this
+# sentinel for a change to vpn.pod or gluetun.container.
+exec "vpn-pod-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/gluetun.env ]; then systemctl --user reset-failed vpn-pod.service gluetun.service qbittorrent.service slskd.service || true; systemctl --user restart vpn-pod.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/vpn-pod-v* && touch /home/dmikalova/.local/state/den/vpn-pod-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/vpn-pod-v1",
+
+	Depend => Exec["quadlets-v43"],
+}
+
 # Restart Paseo when its image tag changes, so a Renovate merge needs no
 # sentinel bump.
 exec "paseo-image" {

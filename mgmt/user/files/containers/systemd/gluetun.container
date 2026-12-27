@@ -21,6 +21,8 @@ User=0:0
 # The tunnel and the firewall. Both are scoped to the pod's network
 # namespace, and the capability is in the pod's user namespace, not on den.
 AddCapability=NET_ADMIN
+# gluetun's resolver listens on port 53, below the unprivileged ports.
+AddCapability=NET_BIND_SERVICE
 # The userspace fallback, if the kernel has no wireguard module. Ubuntu's
 # kernel has it and loads it on demand when gluetun makes the interface.
 AddDevice=/dev/net/tun
@@ -32,6 +34,9 @@ Environment=SERVER_CITIES=Vancouver
 # The MTU in the AirVPN WireGuard configuration. A larger MTU fragments
 # packets in the tunnel.
 Environment=WIREGUARD_MTU=1320
+# The startup check runs before gluetun's resolver does, and resolv.conf is
+# read-only, so the check dials addresses and not names.
+Environment=HEALTH_TARGET_ADDRESSES=1.1.1.1:443,8.8.8.8:443
 # The web interfaces, from pasta on the pod side. The firewall blocks every
 # other port that does not come through the tunnel.
 Environment=FIREWALL_INPUT_PORTS=8080,5030
