@@ -63,3 +63,7 @@ method.set_key = event.download.inserted_new, den_start, "branch=\"or={(string.e
 method.insert = d.den_part, private|simple, "cat=/downloads/incomplete/,(d.name)"
 method.insert = d.den_move, private|simple, "execute.throw=test,!,-e,(d.den_final); d.directory.set=/downloads/complete; execute.throw=mv,-T,(d.den_part),(d.den_final); d.save_full_session="
 method.set_key = event.download.finished, den_move, "branch=(string.starts_with,(d.directory),/downloads/incomplete),d.den_move="
+
+# rTorrent saves the metadata of a magnet link as <hash>.meta, then loads the
+# torrent from it and keeps the file. The session has its own copy.
+method.set_key = event.download.inserted_new, den_meta, "branch=(string.ends_with,(d.tied_to_file),.meta),d.delete_tied="
