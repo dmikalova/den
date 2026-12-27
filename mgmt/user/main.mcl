@@ -366,12 +366,12 @@ exec "vpn-pod-v8" {
 
 # Restart Flood alone, so that rTorrent continues its downloads. Bump this
 # sentinel for a change to the Flood theme or to flood.container.
-exec "flood-v1" {
+exec "flood-v2" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/flood.env ]; then systemctl --user reset-failed flood.service || true; systemctl --user restart flood.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/flood-v* && touch /home/dmikalova/.local/state/den/flood-v1",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/flood.env ]; then systemctl --user reset-failed flood.service || true; systemctl --user restart flood.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/flood-v* && touch /home/dmikalova/.local/state/den/flood-v2",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/flood-v1",
+	creates => "/home/dmikalova/.local/state/den/flood-v2",
 
 	Depend => Exec["vpn-pod-v8"],
 }
@@ -385,7 +385,7 @@ exec "beszel-v2" {
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/beszel-v2",
 
-	Depend => Exec["flood-v1"],
+	Depend => Exec["flood-v2"],
 }
 
 # Restart Paseo when its image tag changes, so a Renovate merge needs no

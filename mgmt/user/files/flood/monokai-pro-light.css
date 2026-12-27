@@ -704,7 +704,7 @@ h6,
   color: #e14775;
 }
 .torrent--has-warning .progress-bar__icon .icon {
-  color: #e14775;
+  color: #e16032;
 }
 .torrent--is-checking .progress-bar__icon .icon {
   color: #706b6e;
@@ -713,13 +713,13 @@ h6,
   color: #faf4f2;
 }
 .torrent--is-selected.torrent--is-stopped .progress-bar__icon .icon {
-  color: #7058be;
+  color: #ede7e5;
 }
 .torrent--has-error.torrent--is-stopped .progress-bar__icon .icon {
   color: #918c8e;
 }
 .torrent--has-warning.torrent--is-stopped .progress-bar__icon .icon {
-  color: #e14775;
+  color: #e16032;
 }
 .progress-bar__fill {
   background: #269d69;
@@ -728,13 +728,13 @@ h6,
   background: #7058be;
 }
 .torrent--is-stopped .progress-bar__fill {
-  background: #ede7e5;
+  background: #bfb9ba;
 }
 .torrent--has-error .progress-bar__fill {
   background: #e14775;
 }
 .torrent--has-warning .progress-bar__fill {
-  background: #e14775;
+  background: #e16032;
 }
 .torrent--is-checking .progress-bar__fill {
   background: #918c8e;
@@ -743,25 +743,25 @@ h6,
   background: #faf4f2;
 }
 .torrent--is-selected.torrent--is-stopped .progress-bar__fill {
-  background: #7058be;
+  background: #d3cdcc;
 }
 .torrent--has-error.torrent--is-stopped .progress-bar__fill {
   background: #d3cdcc;
 }
 .torrent--has-warning.torrent--is-stopped .progress-bar__fill {
-  background: #e14775;
+  background: #e16032;
 }
 .progress-bar__fill__wrapper {
   background: #269d6926;
 }
 .torrent--is-stopped .progress-bar__fill__wrapper {
-  background: #ede7e559;
+  background: #d3cdcc80;
 }
 .torrent--has-error .progress-bar__fill__wrapper {
   background: #e1477526;
 }
 .torrent--has-warning .progress-bar__fill__wrapper {
-  background: #e1477526;
+  background: #e1603226;
 }
 .torrent--is-selected .progress-bar__fill__wrapper {
   background: #faf4f226;
@@ -770,10 +770,10 @@ h6,
   background: #d3cdcc26;
 }
 .torrent--has-warning.torrent--is-stopped .progress-bar__fill__wrapper {
-  background: #e1477526;
+  background: #e1603226;
 }
 .torrent--is-selected.torrent--is-stopped .progress-bar__fill__wrapper {
-  background: #faf4f226;
+  background: #faf4f240;
 }
 .torrent--is-checking .progress-bar__fill__wrapper {
   background-image: linear-gradient(-45deg,#8899a800 0 25%,#918c8e80 25% 50%,#8899a800 50% 75%,#918c8e80 75% 100%);
@@ -1225,7 +1225,7 @@ h6,
   color: #706b6e;
 }
 .torrent__detail--name {
-  color: #706b6e;
+  color: #29242a;
 }
 .torrent__detail--tags .tag {
   background: #d3cdcc;
@@ -1247,7 +1247,7 @@ h6,
   color: #918c8e;
 }
 .torrent--is-stopped .torrent__detail--name {
-  color: #918c8e;
+  color: #706b6e;
 }
 .torrent--has-error.torrent--is-stopped .torrent__detail--name {
   color: #e1477599;
@@ -1259,13 +1259,13 @@ h6,
   background: #e14775;
 }
 .torrent--has-warning.torrent--is-stopped .torrent__detail--name {
-  color: #e1477599;
+  color: #e1603299;
 }
 .torrent--has-warning .torrent__detail--name {
-  color: #e14775;
+  color: #e16032;
 }
 .torrent--has-warning:after {
-  background: #e14775;
+  background: #e16032;
 }
 .torrent--is-downloading--actively .torrent__detail--downRate {
   color: #269d69;
@@ -1290,7 +1290,7 @@ h6,
 }
 .torrent--is-selected.torrent--has-error .torrent__detail--tags .tag {
   color: #29242a;
-  background: #e14775;
+  background: #e0dad9;
 }
 .torrent--is-selected.torrent--has-error .torrent__detail--downRate,
 .torrent--is-selected.torrent--has-error .torrent__detail--upRate {
@@ -1305,7 +1305,7 @@ h6,
 }
 .torrent--is-selected.torrent--has-warning .torrent__detail--tags .tag {
   color: #29242a;
-  background: #e14775;
+  background: #e0dad9;
 }
 .torrent--is-selected.torrent--has-warning .torrent__detail--downRate,
 .torrent--is-selected.torrent--has-warning .torrent__detail--upRate {
@@ -1313,23 +1313,23 @@ h6,
 }
 .torrent--is-selected.torrent--has-warning:after,
 .torrent--is-selected.torrent--has-warning:hover:after {
-  background: #e14775;
+  background: #e16032;
 }
 .torrent--is-selected.torrent--is-stopped.torrent--has-error .torrent__detail--name,
 .torrent--is-selected.torrent--is-stopped.torrent--has-warning .torrent__detail--name,
 .torrent--is-selected.torrent--is-stopped .torrent__detail,
 .torrent--is-selected.torrent--is-stopped .torrent__detail--name {
-  color: #918c8e;
+  color: #faf4f2;
 }
 .torrent--is-selected.torrent--is-stopped .torrent__detail--downRate,
 .torrent--is-selected.torrent--is-stopped .torrent__detail--upRate {
-  color: #918c8e;
+  color: #ede7e5;
 }
 .torrent--is-selected.torrent--is-stopped .torrent__details__section--secondary {
-  color: #918c8e;
+  color: #ede7e5;
 }
 .torrent--is-selected.torrent--is-stopped .torrent__details__section--tertiary {
-  color: #918c8e;
+  color: #ede7e5;
 }
 .torrent--is-selected:after,
 .torrent--is-selected:hover:after {
@@ -1342,14 +1342,14 @@ h6,
   color: #faf4f2;
 }
 .torrent--is-selected .torrent__detail--tags .tag {
-  color: #faf4f2;
-  background: #7058be;
+  color: #29242a;
+  background: #e0dad9;
 }
 .torrent--is-selected .torrent__details__section--secondary {
   color: #faf4f2;
 }
 .torrent--is-selected .torrent__details__section--tertiary {
-  color: #29242a;
+  color: #faf4f2;
 }
 .torrent--is-condensed {
   border-top: 1px solid #d3cdcc;
@@ -1367,10 +1367,10 @@ h6,
 }
 .torrent--is-condensed.torrent--is-selected.torrent--has-warning,
 .torrent--is-condensed.torrent--is-selected.torrent--has-warning+.torrent {
-  border-color: #e14775;
+  border-color: #e16032;
 }
 .torrent--is-condensed.torrent--is-selected.torrent--is-stopped .torrent__detail {
-  color: #918c8e;
+  color: #ede7e5;
 }
 .torrent--is-condensed.torrent--is-selected .torrent__detail {
   color: #faf4f2;
@@ -1468,4 +1468,15 @@ h6,
 
 .is-active > .badge {
   color: #faf4f2;
+}
+/* The row of a selected torrent has the color of its state, so its icon and
+   progress bar need a light color. */
+.torrent--is-selected.torrent--is-stopped .progress-bar__icon .icon {
+  color: #ede7e5;
+}
+.torrent--is-selected.torrent--is-stopped .progress-bar__fill {
+  background: #ede7e5;
+}
+.torrent--is-selected.torrent--is-stopped .torrent__detail--tags .tag {
+  opacity: 1;
 }
