@@ -71,7 +71,7 @@ language within an hour of its crawl. The `keyforge-data-den` service
 account can write only the `data/cards/`, `data/locales.json` and
 `images/cards/` paths of that bucket.
 
-The `keyforge-data-locales-v1` exec in `mgmt/user/main.mcl` starts the
+The `keyforge-data-locales-v2` exec in `mgmt/user/main.mcl` starts the
 quadlet without a quadlets sentinel bump, so the crawler does not restart.
 
 Logs: `journalctl --user -u keyforge-data-locales`.

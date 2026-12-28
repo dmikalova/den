@@ -33,10 +33,42 @@ The phone plays most files as they are. If it cannot, or if the connection is
 slow, Jellyfin converts the video on the GPU. ComfyUI and llama-swap use the
 same card, so a conversion can fail if they fill its memory.
 
+## Isolation
+
+If a person breaks into Jellyfin, these limits apply:
+
+| Limit                                         | Where                            |
+| --------------------------------------------- | -------------------------------- |
+| The media and the image are read-only         | `jellyfin.container`             |
+| No capabilities                               | `container.d/10-hardening.conf`  |
+| Root in the container has no account on den   | `UIDMap` in `jellyfin.container` |
+| No connections to den, the LAN or the tailnet | `den-container-egress`           |
+
+Jellyfin can still connect to the internet on ports 80 and 443, because it
+downloads posters there. The network is open for a moment at each start, before
+the rules load.
+
+Jellyfin does not own the media, so each file must be world-readable. The umask
+of rTorrent does this.
+
+The files in `/srv/appdata/jellyfin` and `/srv/cache/jellyfin` belong to ID
+149999 on den. Podman sets the owner at the start. To change a file by hand, use
+`podman unshare`.
+
+## Update the image
+
+Renovate opens a pull request 3 days after a Jellyfin release. Read the release
+notes, and merge the pull request. The `jellyfin-image` step in
+`mgmt/user/main.mcl` then restarts Jellyfin on the new image.
+
+An update can change the database, and an older version cannot read it then. To
+go back, restore `/srv/appdata/jellyfin` from a backup.
+
 ## The login
 
 `den-app-login` makes the account, the library and the GPU settings at the
-first start. It cannot change an account that exists.
+first start. At each start, it sets the library to keep subtitles in `/config`,
+because the media is read-only. It cannot change an account that exists.
 
 1. Change `JELLYFIN_USERNAME` or `JELLYFIN_PASSWORD` in
    `secrets/den.sops.json` in the infrastructure repo, and push.

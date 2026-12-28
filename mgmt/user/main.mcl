@@ -417,12 +417,12 @@ exec "paseo-image" {
 # restarts every quadlet, the deck crawler too. The daemon reload installs
 # the unit and restarts no running unit. Bump this sentinel for a change to
 # the file of this quadlet alone.
-exec "keyforge-data-locales-v1" {
+exec "keyforge-data-locales-v2" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-locales.service || true; systemctl --user restart keyforge-data-locales.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-locales-v* && touch /home/dmikalova/.local/state/den/keyforge-data-locales-v1",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-locales.service || true; systemctl --user restart keyforge-data-locales.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-locales-v* && touch /home/dmikalova/.local/state/den/keyforge-data-locales-v2",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/keyforge-data-locales-v1",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-locales-v2",
 
 	Depend => Exec["quadlets-v43"],
 }
@@ -434,7 +434,7 @@ file "/home/dmikalova/.config/containers/systemd/comfyui.container" {
 	content => deploy.readfile("/files/containers/systemd/comfyui.container"),
 	mode => "0644",
 
-	Depend => Exec["keyforge-data-locales-v1"],
+	Depend => Exec["keyforge-data-locales-v2"],
 }
 
 # The same exception to the shared hardening as llama-swap. See the file for why.
@@ -516,29 +516,28 @@ file "/home/dmikalova/.config/containers/systemd/jellyfin.container" {
 	Depend => Exec["comfyui-v1"],
 }
 
-# The same exception to the shared hardening as llama-swap. See the file for why.
-file "/home/dmikalova/.config/containers/systemd/jellyfin.container.d/" {
-	state => "exists",
+# Start Jellyfin without a quadlets sentinel bump, for the same reason as
+# ComfyUI. Bump this sentinel for a change to the files of this quadlet.
+# v2 also removes the writable rootfs drop-in, because mgmt does not delete it.
+exec "jellyfin-v2" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && rm -rf /home/dmikalova/.config/containers/systemd/jellyfin.container.d && systemctl --user daemon-reload && if [ -f /run/den-env/jellyfin.env ]; then systemctl --user reset-failed jellyfin.service || true; systemctl --user restart jellyfin.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/jellyfin-v* && touch /home/dmikalova/.local/state/den/jellyfin-v2",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/jellyfin-v2",
 
 	Depend => File["/home/dmikalova/.config/containers/systemd/jellyfin.container"],
 }
 
-file "/home/dmikalova/.config/containers/systemd/jellyfin.container.d/10-writable-rootfs.conf" {
-	state => "exists",
-	content => deploy.readfile("/files/containers/systemd/jellyfin.container.d/10-writable-rootfs.conf"),
-	mode => "0644",
-
-	Depend => File["/home/dmikalova/.config/containers/systemd/jellyfin.container.d/"],
-}
-
-# Start Jellyfin without a quadlets sentinel bump, for the same reason as
-# ComfyUI. Bump this sentinel for a change to the files of this quadlet.
-exec "jellyfin-v1" {
+# Restart Jellyfin when its image tag changes, so a Renovate merge needs no
+# sentinel bump.
+exec "jellyfin-image" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/jellyfin.env ]; then systemctl --user reset-failed jellyfin.service || true; systemctl --user restart jellyfin.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/jellyfin-v* && touch /home/dmikalova/.local/state/den/jellyfin-v1",
+	cmd => deploy.readfile("/files/scripts/jellyfin-image.sh"),
+	ifcmd => deploy.readfile("/files/scripts/jellyfin-image-stale.sh"),
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/jellyfin-v1",
+	ifshell => "/bin/bash",
 
-	Depend => File["/home/dmikalova/.config/containers/systemd/jellyfin.container.d/10-writable-rootfs.conf"],
+	Depend => Exec["jellyfin-v2"],
 }

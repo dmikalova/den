@@ -77,7 +77,7 @@ jellyfin_api() {
 }
 
 jellyfin() {
-  local encoding
+  local encoding folders options
   : "${JELLYFIN_USERNAME:?}" "${JELLYFIN_PASSWORD:?}"
   # While it starts, Jellyfin answers other paths with a placeholder page.
   for _ in {1..90}; do
@@ -101,8 +101,17 @@ jellyfin() {
   if [[ $(jellyfin_api /Library/VirtualFolders | jq length) == 0 ]]; then
     # No collection type is a mixed library, for movies and episodes.
     jellyfin_api '/Library/VirtualFolders?name=Downloads&paths=/media/downloads&refreshLibrary=true' \
-      --json '{"LibraryOptions": {"EnableRealtimeMonitor": true}}'
+      --json '{"LibraryOptions": {"EnableRealtimeMonitor": true, "SaveSubtitlesWithMedia": false}}'
     echo "den-app-login: made the Jellyfin library"
+  fi
+  # The media is read-only, so a subtitle download must go to /config.
+  folders=$(jellyfin_api /Library/VirtualFolders | jq -c '.[] | select(.LibraryOptions.SaveSubtitlesWithMedia)
+    | {Id: .ItemId, LibraryOptions: (.LibraryOptions + {SaveSubtitlesWithMedia: false})}')
+  if [[ -n $folders ]]; then
+    while read -r options; do
+      jellyfin_api /Library/VirtualFolders/LibraryOptions --json @- <<<"$options"
+    done <<<"$folders"
+    echo "den-app-login: set Jellyfin to keep subtitles in its own directory"
   fi
   encoding=$(jellyfin_api /System/Configuration/encoding)
   if [[ $(jq -r .HardwareAccelerationType <<<"$encoding") == none ]]; then

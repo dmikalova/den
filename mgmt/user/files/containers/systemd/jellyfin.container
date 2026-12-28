@@ -9,17 +9,23 @@ ConditionPathExists=/run/den-env/jellyfin.env
 
 [Container]
 ContainerName=jellyfin
-# Pinned. Only the newest stable version gets security fixes.
+# Pinned. Only the newest stable version gets security fixes. Renovate bumps it.
 Image=docker.io/jellyfin/jellyfin:12.4
-# CDI, the same as llama-swap. The GPU converts a video that the phone cannot
-# play. The CDI hook also needs a writable rootfs, which is in
-# jellyfin.container.d/.
-AddDevice=nvidia.com/gpu=all
-# The accounts, the library database and the settings.
-Volume=/srv/appdata/jellyfin:/config
+# Root in the container is subordinate ID 149999 on den, and not dmikalova, who
+# has sudo. The range is fixed, because the files on the bind mounts keep it.
+# This overrides the shared hardening.
+UIDMap=0:50000:10000
+GIDMap=0:50000:10000
+# The GPU converts a video that the phone cannot play. This is den's own CDI
+# spec, /etc/cdi/den-nvenc.yaml. The hook of the NVIDIA one fails with UIDMap.
+AddDevice=mklv.tech/nvenc=all
+# The accounts, the library database and the settings. U gives the files to
+# root in the container.
+Volume=/srv/appdata/jellyfin:/config:U
 # The images and the converted video.
-Volume=/srv/cache/jellyfin:/cache
-# Read-only, because rTorrent seeds these files.
+Volume=/srv/cache/jellyfin:/cache:U
+# Read-only, because rTorrent seeds these files. They must be world-readable,
+# because Jellyfin does not own them.
 Volume=/mnt/storage/rtorrent/complete:/media/downloads:ro
 Environment=JELLYFIN_PublishedServerUrl=https://jellyfin.den.mklv.tech
 # Loopback only. Caddy publishes it on the tailnet.
@@ -30,6 +36,8 @@ PublishPort=127.0.0.1:8096:8096
 # once. JELLYFIN_USERNAME and JELLYFIN_PASSWORD are in the env file that
 # den-user-env.service writes.
 EnvironmentFile=/run/den-env/jellyfin.env
+# No connections to den, the LAN or the tailnet.
+ExecStartPost=/usr/local/bin/den-container-egress jellyfin
 ExecStartPost=/usr/local/bin/den-app-login jellyfin
 Restart=always
 # The first start pulls the image, which is about two gigabytes.

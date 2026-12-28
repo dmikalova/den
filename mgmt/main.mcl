@@ -512,6 +512,20 @@ file "/etc/apt/apt.conf.d/80den-nvidia-reload" {
 	Depend => File["/usr/local/bin/den-nvidia-reload"],
 }
 
+# The card for a container that has its own IDs. nvidia-cdi-refresh writes only
+# nvidia.yaml. See the file for why.
+file "/etc/cdi/" {
+	state => "exists",
+}
+
+file "/etc/cdi/den-nvenc.yaml" {
+	state => "exists",
+	content => deploy.readfile("/files/etc/cdi/den-nvenc.yaml"),
+	mode => "0644",
+
+	Depend => File["/etc/cdi/"],
+}
+
 exec "nvidia-container-v1" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
@@ -1195,6 +1209,16 @@ file "/usr/local/bin/den-app-login" {
 	mode => "0755",
 
 	Depend => Exec["den-user-env-units-v12"],
+}
+
+# Keeps a container off den, the LAN and the tailnet. The Jellyfin quadlet runs
+# it at each start.
+file "/usr/local/bin/den-container-egress" {
+	state => "exists",
+	content => deploy.readfile("/files/usr/local/bin/den-container-egress"),
+	mode => "0755",
+
+	Depend => File["/usr/local/bin/den-app-login"],
 }
 
 # Puts the den theme in the page of Flood. Its quadlet runs it at each start.
