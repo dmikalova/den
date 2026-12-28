@@ -960,12 +960,13 @@ exec "samba-units-v2" {
 # smbd opens its listening sockets at start, so a running smbd keeps the old
 # loopback-only sockets until it restarts. try-restart, because on a new
 # install smbd is not running yet and must not start before the password is.
-exec "samba-listen-v1" {
+# An open session also keeps the old smb.conf, so bump this for a change to it.
+exec "samba-restart-v2" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "systemctl try-restart smbd.service && touch /var/lib/den/samba-listen-v1",
+	cmd => "systemctl try-restart smbd.service && rm -f /var/lib/den/samba-listen-v1 && touch /var/lib/den/samba-restart-v2",
 	shell => "/bin/bash",
-	creates => "/var/lib/den/samba-listen-v1",
+	creates => "/var/lib/den/samba-restart-v2",
 
 	Depend => Exec["samba-units-v2"],
 }

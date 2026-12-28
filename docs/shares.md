@@ -39,6 +39,20 @@ Clients cannot see or create a `.DS_Store` file on `storage`, so Finder does
 not save per-folder view settings there. `delete veto files` is on, so a
 client can delete a folder that still holds an old `.DS_Store` on disk.
 
+## File names
+
+SMB does not permit the characters `: ? " * < > |` in a name, but Linux and
+macOS do. macOS sends a private Unicode character for each one.
+`fruit:encoding = native` makes Samba store the real character, so den and the
+Mac show the same name.
+
+- Finder shows `:` as `/`. The name on den has `:`.
+- A name that ends with a dot or a space still shows as a code on the Mac.
+- macOS cannot open a name that stores an accent as a separate character.
+
+To find and repair names with split accents, line breaks or trailing spaces,
+run `python3 ~/data/cleanup/fix-names.py` on den. Add `go` to do the renames.
+
 ## Connect
 
 From macOS, `Go` → `Connect to Server`:
