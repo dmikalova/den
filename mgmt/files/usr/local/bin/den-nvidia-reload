@@ -10,13 +10,16 @@
 # ollama stopped each converge of den.
 #
 # When the loaded module is older than the installed one, this stops the GPU
-# containers, reloads the module, regenerates the CDI spec, and starts them
-# again. If the module is still in use, the new driver waits for the next
-# boot. It does nothing when the versions match.
+# containers and the Beszel agent, reloads the module, regenerates the CDI
+# spec, and starts them again. If the module is still in use, the new driver
+# waits for the next boot. It does nothing when the versions match.
 set -uo pipefail
 
 user=dmikalova
 gpu_units=(llama-swap.service comfyui.service jellyfin.service)
+
+# The agent keeps an nvidia-smi process open, which holds the module.
+system_units=(beszel-agent.service nvidia-persistenced.service)
 
 log() {
   echo "den-nvidia-reload: $*" >&2
@@ -34,18 +37,27 @@ fi
 
 log "the loaded module is $loaded, the installed one is $installed: reloading"
 systemctl --user --machine="${user}@" stop "${gpu_units[@]}" || true
-systemctl stop nvidia-persistenced.service || true
+systemctl stop "${system_units[@]}" || true
 
-if ! modprobe -r nvidia_uvm nvidia_drm nvidia_modeset nvidia; then
+# A process that stops can hold the module for a moment.
+unload() {
+  for _ in {1..10}; do
+    if modprobe -r nvidia_uvm nvidia_drm nvidia_modeset nvidia; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
+if ! unload; then
   log "nvidia is in use: the new driver loads at the next boot"
-  systemctl start nvidia-persistenced.service || true
+  systemctl start "${system_units[@]}" || true
   systemctl --user --machine="${user}@" start "${gpu_units[@]}" || true
   exit 0
 fi
 
 modprobe nvidia && modprobe nvidia_uvm && modprobe nvidia_modeset && modprobe nvidia_drm
 systemctl restart nvidia-cdi-refresh.service
-systemctl start nvidia-persistenced.service
+systemctl start "${system_units[@]}"
 systemctl --user --machine="${user}@" reset-failed "${gpu_units[@]}" || true
 systemctl --user --machine="${user}@" start "${gpu_units[@]}"
 log "nvidia $installed is loaded"
