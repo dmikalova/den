@@ -7,7 +7,7 @@ store. The design is ADR 0003 in that repository.
 
 Since 2026-12-02, data.keyforge.cards on Cloud Run runs the same image
 (`kfdata serve`). It serves the refresh queue and reads the new decks every 10
-minutes, so den runs `crawl-decks -tail 0 -queue=false`. The image is
+minutes, so den runs `crawl-decks -tail 0 -queue=false -locales=`. The image is
 `ghcr.io/dmikalova/keyforge-data`. The index build pulls the records of the
 service from `gs://mklv-keyforge-cards/raw/mv-live` into
 `/srv/cache/keyforge-data/live` before each build (ADR 0009).
@@ -56,6 +56,11 @@ The env file has two values:
 Logs: `journalctl --user -u keyforge-data-index`.
 
 ## The card languages
+
+The crawl of the card languages is off (`-locales=`), because the translated
+cards of a released set do not change. To run it after a new release, name
+the languages in the `Exec=` line of `keyforge-data.container`, for example
+`-locales=de,fr`. Then restart the crawler.
 
 The `keyforge-data-locales` quadlet runs `kfdata publish-locales -every 1h`
 on the same image. Each hour it reads the card objects of each language in

@@ -38,12 +38,10 @@ Environment=KFDATA_MIN_PACE=15s
 # The prophecy backfill runs first (since 1.139.0). It fetches each Prophetic
 # Visions deck alone, so the record keeps the Master Vault order of its
 # prophecies. It plans again a day after its plan has no deck left.
-# The language backfill runs next. It checks the translated card images on
-# S3 (HEAD requests, not the Master Vault client) and fetches only the cover
-# decks with missing translated cards, in 12 languages (ko since 1.113.0).
-# Since 1.125.0 a language stops one set at a time, after 10 decks in a row
-# with no translated card of the set. Master Vault translates only some sets.
-Exec=crawl-decks -crawl decks -seed sets-20261126 -tail 0 -queue=false -live-dir /data/live -push gs://mklv-keyforge-cards/raw/mv
+# The language backfill is off (-locales=): the translated cards of a released
+# set do not change. To run it after a new release, name the languages, for
+# example -locales=de,fr, and empty the flag when the log shows left=0.
+Exec=crawl-decks -crawl decks -seed sets-20261126 -tail 0 -queue=false -locales= -live-dir /data/live -push gs://mklv-keyforge-cards/raw/mv
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 # podman waits 10 s by default and then kills the container. The crawl saves
 # its state and makes a last copy to the bucket after a stop, which takes
