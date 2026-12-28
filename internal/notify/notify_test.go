@@ -195,3 +195,29 @@ func TestLevelValid(t *testing.T) {
 		t.Error("an unknown level was accepted")
 	}
 }
+
+func TestBuildMentionsTheUserOnAWarningOrAnError(t *testing.T) {
+	const id = "123456789012345678"
+	for _, tc := range []struct {
+		level Level
+		user  string
+		want  string
+	}{
+		{LevelError, id, "<@" + id + ">"},
+		{LevelWarn, id, "<@" + id + ">"},
+		{LevelInfo, id, ""},
+		{LevelError, "", ""},
+		{LevelError, "@everyone", ""},
+	} {
+		p := build(Message{Body: "@everyone", Level: tc.level, UserID: tc.user})
+		if p.Content != tc.want {
+			t.Errorf("%s for %q: content %q, want %q", tc.level, tc.user, p.Content, tc.want)
+		}
+		if got := len(p.AllowedMentions.Users); got != len(tc.want)/len("<@"+id+">") {
+			t.Errorf("%s for %q: %d allowed users", tc.level, tc.user, got)
+		}
+		if len(p.AllowedMentions.Parse) != 0 {
+			t.Errorf("%s: parse is %v, want empty", tc.level, p.AllowedMentions.Parse)
+		}
+	}
+}

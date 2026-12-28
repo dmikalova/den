@@ -79,9 +79,15 @@ type Message struct {
 	Level  Level
 	Host   string
 	Fields []Field
+	// UserID is the Discord user that a warning or an error mentions. The
+	// channel is muted, so only a mention reaches the reader. Empty or not a
+	// number mentions nobody.
+	UserID string
 }
 
 type payload struct {
+	// Content holds the mention. Discord does not notify for one in an embed.
+	Content         string          `json:"content,omitempty"`
 	Embeds          []embed         `json:"embeds"`
 	AllowedMentions allowedMentions `json:"allowed_mentions"`
 }
@@ -90,6 +96,7 @@ type payload struct {
 // appears in captured log output. Alert bodies are untrusted text.
 type allowedMentions struct {
 	Parse []string `json:"parse"`
+	Users []string `json:"users,omitempty"`
 }
 
 type embed struct {
@@ -178,7 +185,19 @@ func build(m Message) payload {
 		})
 	}
 
-	return payload{Embeds: []embed{e}, AllowedMentions: allowedMentions{Parse: []string{}}}
+	p := payload{Embeds: []embed{e}, AllowedMentions: allowedMentions{Parse: []string{}}}
+	if m.mentions() {
+		p.Content = "<@" + m.UserID + ">"
+		p.AllowedMentions.Users = []string{m.UserID}
+	}
+	return p
+}
+
+// mentions reports whether m mentions its user. A bad ID must not make Discord
+// refuse the alert, so it only drops the mention.
+func (m Message) mentions() bool {
+	return m.UserID != "" && strings.Trim(m.UserID, "0123456789") == "" &&
+		(m.Level == LevelWarn || m.Level == LevelError)
 }
 
 // post sends body to url, retrying while the far end says the request could

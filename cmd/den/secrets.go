@@ -55,6 +55,7 @@ type secretsFlags struct {
 	cache        *string
 	key          *string
 	webhook      *string
+	user         *string
 	healthchecks *string
 }
 
@@ -72,6 +73,11 @@ func addSecretsFlags(fs *flag.FlagSet) secretsFlags {
 			"webhook-file",
 			defaultWebhookFile,
 			"durable copy of the Discord webhook for the failure notifier",
+		),
+		user: fs.String(
+			"user-file",
+			defaultUserFile,
+			"durable copy of the Discord user ID that the notifier mentions",
 		),
 		healthchecks: fs.String(
 			"healthcheck-dir",
@@ -103,6 +109,9 @@ func secretsFetch(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return err
 	}
 	if err := writeDurable(*f.webhook, data["DISCORD_WEBHOOK_URL"]); err != nil {
+		return err
+	}
+	if err := writeDurable(*f.user, data["DISCORD_USER_ID"]); err != nil {
 		return err
 	}
 	if err := writeHealthchecks(*f.healthchecks, data); err != nil {
@@ -430,8 +439,9 @@ func warnStale(ctx context.Context, data map[string]string, secret string, stder
 			"%s could not be read from Secret Manager, so den fell back to the "+
 				"sealed copy on disk. Services are running, but the values may be stale.",
 			secret),
-		Level: notify.LevelWarn,
-		Host:  host,
+		Level:  notify.LevelWarn,
+		Host:   host,
+		UserID: data["DISCORD_USER_ID"],
 		Fields: []notify.Field{
 			{Name: "Keys", Value: strings.Join(keys, ", ")},
 		},

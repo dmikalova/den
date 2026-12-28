@@ -19,6 +19,7 @@ import (
 // and a healthcheck URL identifies the check, so both are secrets.
 const (
 	defaultWebhookFile    = "/etc/den/discord-webhook"
+	defaultUserFile       = "/etc/den/discord-user"
 	defaultHealthcheckDir = "/etc/den/healthcheck"
 )
 
@@ -39,6 +40,11 @@ func notifyHost(ctx context.Context, args []string, stdout, stderr io.Writer) er
 		"webhook-file",
 		defaultWebhookFile,
 		"file holding the Discord webhook URL",
+	)
+	userFile := fs.String(
+		"user-file",
+		defaultUserFile,
+		"file holding the Discord user ID that a warning or an error mentions",
 	)
 	lines := fs.Int("lines", journalLines, "journal lines to include with -unit")
 	if err := fs.Parse(args); err != nil {
@@ -73,6 +79,10 @@ func notifyHost(ctx context.Context, args []string, stdout, stderr io.Writer) er
 	webhook, err := readSecret(*webhookFile)
 	if err != nil {
 		return err
+	}
+	// An alert with no mention beats no alert, so a missing ID is only noted.
+	if msg.UserID, err = readSecret(*userFile); err != nil {
+		_, _ = fmt.Fprintf(stderr, "den: no Discord user to mention: %v\n", err)
 	}
 	if err := notify.Send(ctx, webhook, msg); err != nil {
 		return fmt.Errorf("sending the alert: %w", err)
