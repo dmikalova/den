@@ -31,6 +31,7 @@ pkg [
 	"uidmap",
 	"ufw",
 	"unattended-upgrades",
+	"vnstat",
 ] {
 	state => "installed",
 	allowunsupported => os.is_family_debian() ?: true,
@@ -1102,12 +1103,12 @@ file "/etc/systemd/system/beszel-agent.service" {
 	Depend => File["/srv/appdata/beszel/config.yml"],
 }
 
-exec "beszel-agent-units-v1" {
+exec "beszel-agent-units-v2" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
 	cmd => deploy.readfile("/files/scripts/beszel-agent-units.sh"),
 	shell => "/bin/bash",
-	creates => "/var/lib/den/beszel-agent-units-v1",
+	creates => "/var/lib/den/beszel-agent-units-v2",
 
 	Depend => File["/etc/systemd/system/beszel-agent.service"],
 }
@@ -1130,7 +1131,7 @@ exec "paseo-dirs-v2" {
 	shell => "/bin/bash",
 	creates => "/var/lib/den/paseo-dirs-v2",
 
-	Depend => Exec["beszel-agent-units-v1"],
+	Depend => Exec["beszel-agent-units-v2"],
 }
 
 # The copy of the records of data.keyforge.cards that the keyforge-data-index

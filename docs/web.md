@@ -93,6 +93,13 @@ group for the logs. It listens on `127.0.0.1:45876`, and the hub reaches it
 there over SSH. Both ends are on this host, so that connection never leaves
 loopback.
 
+A container has its own loopback, so `Network=pasta:-T,45876` in
+`beszel.container` maps that port to the loopback of den. Without it, the hub
+shows den as down and records nothing.
+
+The agent reads the metrics of each container from the rootless Podman socket,
+`/run/user/1000/podman/podman.sock`. The user layer enables `podman.socket`.
+
 The hub is a rootless quadlet in the user layer, like every other app. It
 binds `127.0.0.1:8090` and keeps a PocketBase database on `/srv/appdata/beszel`,
 so it is backed up with everything else there.
@@ -136,6 +143,20 @@ them in `EXTRA_FILESYSTEMS`. Without that only the mergerfs pool is reported
 and a single failing disk is invisible. btrfs pools are discovered on their
 own; scrub status and per-subvolume usage are not reported, so those stay a
 `snapraid`/`snapper` matter.
+
+### Bandwidth
+
+| Question                            | Tool                               |
+| ----------------------------------- | ---------------------------------- |
+| How much data in a day or a month?  | `vnstat -d` or `vnstat -m`, on den |
+| Which container used the bandwidth? | The container charts in Beszel     |
+
+- `vnstat` counts all traffic on `enp8s0`, which includes the local network.
+  The total from the ISP also includes the other devices in the home.
+- The containers in the vpn pod share one network. Beszel shows the same
+  figure for each of them. Do not add these figures together.
+
+### Alerts
 
 Beszel can send its own alerts. Alerting on den is `den-notify@`, which reports
 failed units to Discord; Beszel is for looking at after something has already

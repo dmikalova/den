@@ -376,16 +376,28 @@ exec "flood-v2" {
 	Depend => Exec["vpn-pod-v8"],
 }
 
-# Restart Beszel alone, for the same reason. Bump this sentinel for a change to
-# beszel.container.
-exec "beszel-v2" {
+# The API socket that the Beszel agent reads the container metrics from. Only
+# the login user and root can open it. No container mounts it.
+exec "podman-socket-v1" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && { systemctl --user reset-failed beszel.service || true; } && systemctl --user restart beszel.service && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/beszel-v* && touch /home/dmikalova/.local/state/den/beszel-v2",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user enable --now podman.socket && mkdir -p /home/dmikalova/.local/state/den && touch /home/dmikalova/.local/state/den/podman-socket-v1",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/beszel-v2",
+	creates => "/home/dmikalova/.local/state/den/podman-socket-v1",
 
 	Depend => Exec["flood-v2"],
+}
+
+# Restart Beszel alone, for the same reason. Bump this sentinel for a change to
+# beszel.container.
+exec "beszel-v3" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && { systemctl --user reset-failed beszel.service || true; } && systemctl --user restart beszel.service && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/beszel-v* && touch /home/dmikalova/.local/state/den/beszel-v3",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/beszel-v3",
+
+	Depend => Exec["podman-socket-v1"],
 }
 
 # Restart Paseo when its image tag changes, so a Renovate merge needs no

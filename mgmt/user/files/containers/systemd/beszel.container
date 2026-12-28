@@ -28,6 +28,9 @@ EnvironmentFile=/srv/appdata/beszel/hub.env
 # Loopback only. Caddy publishes it on the tailnet; nothing reaches this port
 # from off the host.
 PublishPort=127.0.0.1:8090:8090
+# The agent listens on den's loopback, which a container cannot reach. This
+# maps port 45876 on the container's loopback to the same port on den's.
+Network=pasta:-T,45876
 # The only thing the hub writes is its PocketBase database, which is the bind
 # mount above, so the read-only rootfs from container.d/10-hardening.conf
 # needs no exception here. This tmpfs covers the temporary files SQLite makes

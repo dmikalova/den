@@ -6,6 +6,9 @@
 set -euo pipefail
 
 systemctl daemon-reload
-systemctl enable --now beszel-agent.service
+systemctl enable beszel-agent.service
+# A running agent keeps its old environment until a restart.
+systemctl restart beszel-agent.service
 
-touch /var/lib/den/beszel-agent-units-v1
+rm -f /var/lib/den/beszel-agent-units-v*
+touch /var/lib/den/beszel-agent-units-v2

@@ -89,6 +89,14 @@ func List(user string) []Check {
 		// The agent is a system unit and collects; the hub is a rootless
 		// quadlet and displays. Both have to be up for metrics to exist.
 		{"metrics agent running", `systemctl is-active beszel-agent`},
+		// The hub can answer while it cannot reach the agent, and then it
+		// records nothing.
+		{
+			"metrics hub connected",
+			`ss -Htn state established 'sport = :45876' | grep -q .`,
+		},
+		{"container metrics socket", `systemctl --user is-active podman.socket`},
+		{"bandwidth totals running", `systemctl is-active vnstat`},
 		{"metrics answering", `curl -fsS -o /dev/null http://127.0.0.1:8090/`},
 		// An anonymous request gets an empty list, not a 401.
 		{
