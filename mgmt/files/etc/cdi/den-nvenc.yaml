@@ -1,0 +1,29 @@
+# The NVIDIA card for a container that only converts video.
+#
+# The generated nvidia.yaml needs a hook that writes to the container
+# filesystem. The hook fails on a read-only rootfs, and in a container with its
+# own IDs, which cannot open the podman store in the home of dmikalova. This
+# spec has no hook. The sources are the soname links, so a driver upgrade does
+# not change them.
+cdiVersion: "0.6.0"
+kind: "mklv.tech/nvenc"
+devices:
+  - name: "all"
+    containerEdits:
+      deviceNodes:
+        - path: /dev/nvidia0
+        - path: /dev/nvidiactl
+        - path: /dev/nvidia-uvm
+      mounts:
+        - hostPath: /usr/lib/x86_64-linux-gnu/libcuda.so.1
+          containerPath: /usr/lib/x86_64-linux-gnu/libcuda.so.1
+          options: ["ro", "nosuid", "nodev", "bind"]
+        - hostPath: /usr/lib/x86_64-linux-gnu/libnvcuvid.so.1
+          containerPath: /usr/lib/x86_64-linux-gnu/libnvcuvid.so.1
+          options: ["ro", "nosuid", "nodev", "bind"]
+        - hostPath: /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.1
+          containerPath: /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.1
+          options: ["ro", "nosuid", "nodev", "bind"]
+        - hostPath: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1
+          containerPath: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1
+          options: ["ro", "nosuid", "nodev", "bind"]

@@ -1,0 +1,35 @@
+#!/bin/bash
+# Let a container open connections to the internet, and to nothing on den, the
+# LAN or the tailnet.
+#
+# Run by ExecStartPost= in the quadlet of the app, so a failure stops the app.
+# The rules are in the network namespace of the container, and go away with it.
+# The container must have no capabilities, or it can remove them.
+set -euo pipefail
+
+name=${1:?usage: den-container-egress <container>}
+pid=$(podman inspect --format '{{.State.Pid}}' "$name")
+
+# 169.254.1.1 is the resolver that pasta gives the container. The first two
+# lines make a second run replace the table.
+podman unshare nsenter --net="/proc/$pid/ns/net" nft -f - <<'EOF'
+table inet den_egress
+delete table inet den_egress
+table inet den_egress {
+	chain output {
+		type filter hook output priority filter; policy drop;
+
+		oifname "lo" accept
+		ct state established,related accept
+		ip daddr 169.254.1.1 meta l4proto { tcp, udp } th dport 53 accept
+
+		ip daddr {
+			0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8,
+			169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16
+		} reject
+		ip6 daddr { ::1, fc00::/7, fe80::/10 } reject
+
+		tcp dport { 80, 443 } accept
+	}
+}
+EOF
