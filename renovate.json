@@ -9,7 +9,7 @@
     {
       "description": "The other images have no restart step for a bump. Bump them by hand.",
       "matchManagers": ["quadlet"],
-      "matchPackageNames": ["!ghcr.io/dmikalova/paseo", "!docker.io/jellyfin/jellyfin"],
+      "matchPackageNames": ["!ghcr.io/dmikalova/paseo"],
       "enabled": false
     },
     {

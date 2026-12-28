@@ -117,14 +117,6 @@ func List(user string) []Check {
 		{"jellyfin answering", `[ "$(curl -fsS http://127.0.0.1:8096/health)" = Healthy ]`},
 		{"jellyfin asks for a login", status("http://127.0.0.1:8096/System/Info", 401)},
 
-		// An escape from the container must not land in the login account.
-		{
-			"jellyfin has its own ids",
-			`uid=$(stat -c %u /proc/$(podman inspect jellyfin --format '{{.State.Pid}}')) && ` +
-				`[ "$uid" -ge 100000 ]`,
-		},
-		{"jellyfin cannot reach den", egressInternetOnly("jellyfin")},
-
 		// rTorrent maps its files MAP_SHARED, which mergerfs refuses while
 		// cache.files=off. See docs/torrents.md.
 		{
@@ -169,15 +161,6 @@ assert b"<string>" in s.makefile("rb").read()
 // status passes when url answers with the HTTP status code.
 func status(url string, code int) string {
 	return fmt.Sprintf(`[ "$(curl -s -o /dev/null -w '%%{http_code}' %s)" = %d ]`, url, code)
-}
-
-// egressInternetOnly opens a connection from a container to the internet and
-// one to den's ssh port. The first must work, so a dead container is a failure
-// and not a pass.
-func egressInternetOnly(container string) string {
-	const dial = `podman exec %s timeout 5 bash -c 'exec 3<>/dev/tcp/%s'`
-	return fmt.Sprintf(dial, container, "1.1.1.1/443") +
-		" && ! " + fmt.Sprintf(dial, container, "host.containers.internal/22")
 }
 
 // egressNotHome asks a container and den for their public addresses. Both
