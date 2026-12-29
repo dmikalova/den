@@ -100,6 +100,13 @@ repo copies them into the `den-host` secret:
   personal instance only. It is not in `paseo.sops.json`: the `tasks` stack of
   the infrastructure repo makes it and `den-host` gets it as
   `PASEO_TASKS_TOKEN`.
+- `PASEO_SETUP_GCP_KEY` is the key of the `paseo-reader` service account, for
+  the personal instance only. With it, `gcloud` and `bq` read logs, metrics,
+  Cloud Run services, DNS records and the billing export. The account cannot
+  change anything, and it cannot read secrets or buckets. The `den/secrets`
+  stack of the infrastructure repo makes the key, and `den-host` gets it as
+  `PASEO_GCP_KEY`. To replace the key, apply that stack with
+  `-replace=google_service_account_key.paseo_reader`.
 - `PASEO_SETUP_ANTHROPIC_API_KEY` is a Claude Console API key, for the personal
   instance only. It spends the monthly API credit of the plan. An empty value
   turns the `credit` provider off.

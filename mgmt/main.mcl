@@ -1192,12 +1192,12 @@ file "/etc/systemd/system/den-user-env.service" {
 # Restart only the units whose env file this version changes: a restart of
 # Paseo stops its agents. v11 restarts none: the user layer runs next, and
 # the vpn-pod and beszel sentinels there restart the units that v11 changes.
-exec "den-user-env-units-v13" {
+exec "den-user-env-units-v14" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v13",
+	cmd => "systemctl daemon-reload && systemctl enable den-user-env.service && if systemctl is-active -q den-secrets.service; then systemctl restart den-secrets.service den-user-env.service; fi && rm -f /var/lib/den/den-user-env-units-v* && touch /var/lib/den/den-user-env-units-v14",
 	shell => "/bin/bash",
-	creates => "/var/lib/den/den-user-env-units-v13",
+	creates => "/var/lib/den/den-user-env-units-v14",
 
 	Depend => File["/etc/systemd/system/den-user-env.service"],
 }
@@ -1208,7 +1208,7 @@ file "/usr/local/bin/den-app-login" {
 	content => deploy.readfile("/files/usr/local/bin/den-app-login"),
 	mode => "0755",
 
-	Depend => Exec["den-user-env-units-v13"],
+	Depend => Exec["den-user-env-units-v14"],
 }
 
 # Keeps a container off den, the LAN and the tailnet. The Jellyfin quadlet runs
