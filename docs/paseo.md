@@ -96,6 +96,10 @@ repo copies them into the `den-host` secret:
   agents need with the integration. If the value is empty, the instance has no
   Notion server.
 
+- `TASKS_TOKEN` is the agent token of the tracker at `tasks.mklv.tech`, for the
+  personal instance only. It is not in `paseo.sops.json`: the `tasks` stack of
+  the infrastructure repo makes it and `den-host` gets it as
+  `PASEO_TASKS_TOKEN`.
 - `PASEO_SETUP_ANTHROPIC_API_KEY` is a Claude Console API key, for the personal
   instance only. It spends the monthly API credit of the plan. An empty value
   turns the `credit` provider off.
@@ -190,7 +194,7 @@ llama-server, so Claude Code needs no proxy.
 - `PASEO_SETUP_LOCAL_URL` sets the llama-swap URL.
 - `PASEO_SETUP_LOCAL_MODELS` sets the model list. The first model is the
   default. Today it is `flint`, the model of the `flint-local` profile and
-  the default of the workflow build stage.
+  the default of a build helper.
 - `PASEO_SETUP_LOCAL_CONTEXT` sets the context, 196608 tokens. It must be the
   same as the `-c` of the model in
   [config.yaml](../mgmt/user/files/llama-swap/config.yaml).
