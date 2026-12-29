@@ -61,16 +61,18 @@ while IFS= read -r -d '' db; do
 	rel=${db#"$src_root"/}
 	app=${rel%%/*}
 	dst=$dst_root/$rel
-	owner=$(stat -c %U "$db")
-	group=$(stat -c %G "$db")
+	# Numeric, because a container can own files with an ID that has no name.
+	owner=$(stat -c %u "$db")
+	group=$(stat -c %g "$db")
 
 	# The dump runs as the owner of the database. A root connection to a
 	# database in WAL mode can make a -shm file that the app cannot open.
 	# setpriv rather than runuser: runuser opens a PAM session, which writes
 	# two journal lines for each database.
-	as_owner=(setpriv --reuid="$owner" --regid="$group" --init-groups --)
+	as_owner=(setpriv --reuid="$owner" --regid="$group" --clear-groups --)
+	# An app can change its owner, so set the owner of folders that exist too.
+	install -d -o "$owner" -g "$group" "$(dirname "$dst")"
 	install -d -o "$owner" -g "$group" -m 0750 "$dst_root/$app"
-	"${as_owner[@]}" mkdir -p "$(dirname "$dst")"
 
 	tmp=$dst.tmp
 	if "${as_owner[@]}" python3 -c "$backup_py" "$db" "$tmp"; then
