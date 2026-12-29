@@ -41,7 +41,11 @@ it to `gs://mklv-keyforge-data/decks/index`. decks.keyforge.cards loads that
 snapshot at boot.
 
 The crawler also writes each new deck to the `deck_delta` table, so the site
-shows it before the next snapshot. It reads the `deck_refresh` queue between
+shows it before the next snapshot. A row has only a sequence number. The
+decks of one write are one segment object in
+`gs://mklv-keyforge-data/decks/delta` (`KFDATA_DELTA_URL`), so the site takes
+the decks from the bucket and not from the database. The index build deletes
+a segment with its last row. It reads the `deck_refresh` queue between
 the feed pages: the decks that people ask for on the site go first. Both use
 `KFDATA_DATABASE_URL`, the `keyforge_data` role in Supabase. Without the
 database the crawl goes on, and only the hourly snapshot has the new decks.
@@ -127,8 +131,10 @@ of about 7.3 GB, and the snapshot is about 560 MB.
 Renovate bumps the `Image=` tag after a keyforge-data release. To change it
 by hand, edit the tag in
 `mgmt/user/files/containers/systemd/keyforge-data.container`,
-`keyforge-data-index.container` and `keyforge-data-locales.container`, and
-bump the quadlets sentinel.
+`keyforge-data-index.container` and `keyforge-data-locales.container`.
+Then bump the `keyforge-data-crawl` sentinel in `mgmt/user/main.mcl` for the
+crawler and the index build, and the `keyforge-data-locales` sentinel for
+the language publish. Each one restarts only its quadlets.
 den-reconcile applies a push to main.
 
 A change to the quadlet file alone, without a sentinel bump, takes effect
