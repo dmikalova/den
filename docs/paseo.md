@@ -135,6 +135,17 @@ Then bump the version of `den-user-env-units` in `mgmt/main.mcl`.
    systemctl --user restart paseo.service
    ```
 
+## Threads
+
+A thread is one agent that works across repos. See the
+[paseo README](https://github.com/dmikalova/paseo#threads-plugin).
+`PASEO_THREADS_MERGE` in the quadlet sets how a thread lands its work:
+
+| Instance     | Value          | Result                                                       |
+| ------------ | -------------- | ------------------------------------------------------------ |
+| `paseo`      | `push`         | The thread pushes to the default branch after its review     |
+| `paseo-work` | `pull_request` | The thread opens a pull request, and a person merges it      |
+
 ## Update the image
 
 Renovate opens a pull request after the paseo repo releases an image. Merge the

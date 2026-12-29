@@ -10,7 +10,7 @@ Wants=network-online.target
 [Container]
 ContainerName=paseo
 # Pinned. Renovate bumps it after the paseo repo releases a new image.
-Image=ghcr.io/dmikalova/paseo:1.15.1
+Image=ghcr.io/dmikalova/paseo:1.16.0
 # The image user paseo is UID 1000. keep-id maps dmikalova to that UID, so the
 # entrypoint starts as paseo and needs no root, and the files on the bind
 # mounts are owned by dmikalova on den. This overrides the shared hardening.
@@ -39,6 +39,8 @@ Environment=GIT_COMMITTER_EMAIL=324548+dmikalova@users.noreply.github.com
 # agent providers show in the UI.
 Environment=PASEO_SETUP_OWNERS=dmikalova
 Environment=PASEO_SETUP_PROVIDERS=claude,antigravity
+# A thread pushes to the default branch after its review and its checks.
+Environment=PASEO_THREADS_MERGE=push
 # The local provider runs Claude Code against llama-swap on den. llama-swap
 # binds 127.0.0.1 on den only. pasta -T forwards 127.0.0.1:11434 in the
 # container to that port on den. The context is the -c of the model in
