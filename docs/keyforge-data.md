@@ -128,8 +128,8 @@ of about 7.3 GB, and the snapshot is about 560 MB.
 
 ## Update the image
 
-Renovate bumps the `Image=` tag after a keyforge-data release. To change it
-by hand, edit the tag in
+Renovate does not bump the `Image=` tag. After a keyforge-data release, edit
+the tag in
 `mgmt/user/files/containers/systemd/keyforge-data.container`,
 `keyforge-data-index.container` and `keyforge-data-locales.container`.
 Then bump the `keyforge-data-crawl` sentinel in `mgmt/user/main.mcl` for the
@@ -144,7 +144,7 @@ only at the next daemon reload. That restarts only the crawler:
 ssh den "systemctl --user daemon-reload && systemctl --user restart keyforge-data"
 ```
 
-A sentinel bump runs the quadlets script, which restarts every quadlet on
+A bump of the `quadlets` sentinel runs the quadlets script, which restarts every quadlet on
 den, Paseo too.
 
 ## Watch the crawl
