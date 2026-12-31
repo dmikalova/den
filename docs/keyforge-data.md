@@ -101,6 +101,27 @@ crawl. The index build reads it, and our own fetch of a deck replaces its
 dump record. The build of 3.6M decks takes a few minutes, with a live heap
 of about 7.3 GB, and the snapshot is about 560 MB.
 
+## Planned changes
+
+ADR 0017 of keyforge-data gives every deck a registration date. The user
+decided these changes on 2026-12-31. They are not built yet, and the quadlets
+above still show the current state. The work is in the tracker at
+tasks.mklv.tech (the project `keyforge/data`).
+
+- The crawler takes its next slice from a list that a daily dates job
+  writes. The list replaces the house slices of the deck backfill. The goal
+  is a feed place and a Master Vault record for every deck, which takes 6
+  months or more.
+- The index build and the language publish run one time each day, not each
+  hour. The copy of the raw store to the bucket stays hourly.
+- den copies the records of data.keyforge.cards into its raw store each
+  day, and a compaction removes the repeats of a deck.
+- The dates job writes `progress.csv` to the private data bucket.
+- den runs alone, with no relay in another region.
+
+Check the crawl each month. The steps are in `docs/operations.md` of
+keyforge-data.
+
 ## Rules
 
 - Run one Master Vault client on den. Do not run a second crawl here while
