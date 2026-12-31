@@ -176,3 +176,24 @@ den, Paseo too.
 ```bash
 ssh den journalctl --user -u keyforge-data -f
 ```
+
+## The registration dates
+
+The `keyforge-data-dates` quadlet runs `kfdata deck-dates -daily` on the same
+image (ADR 0017 in keyforge-data). Each day at 00:30 UTC, and at start if the
+row of yesterday is missing, it reads the raw store (`/data/raw`, read-only),
+the copy of the records of data.keyforge.cards (`/data/live`, read-only, filled
+by the index build), the DoK file in `gs://mklv-keyforge-cards/raw/dok` and
+the sheets in the image. It writes two objects in
+`gs://mklv-keyforge-data/dates`: `deck-dates.tsv.zst` (the estimate, the
+bound and the rule of every deck) and `progress.csv` (one row each day).
+`kfdata status` prints the last rows of `progress.csv` and the estimate of the
+end date. The run takes about 30 seconds and holds about 1.5 GB.
+
+The quadlet has its own sentinel, `keyforge-data-dates-v1`, so a change to it
+does not restart the crawler. The requests and the throttles in `progress.csv`
+come from `requests.json` in the raw store, which the crawler writes since
+the image of its tag has the counter. The rows before that have 0.
+
+Logs: `journalctl --user -u keyforge-data-dates`, or
+`~/.cache/den-logs/keyforge-data-dates.log` in the Paseo container.
