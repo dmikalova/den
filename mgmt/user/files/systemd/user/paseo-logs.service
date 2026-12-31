@@ -1,0 +1,9 @@
+[Unit]
+Description=Copy the service logs of den for the Paseo agents
+RequiresMountsFor=/srv/cache
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/.local/share/den/paseo-logs.sh
+# The timer runs often. Keep its start and stop lines out of the journal.
+LogLevelMax=notice

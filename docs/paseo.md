@@ -149,6 +149,25 @@ it. The design is in ADR 0008 of the infrastructure repo.
 `paseo-write status` shows the end time, or `closed`. The write access covers
 `raw/` in the first bucket and all of the second bucket.
 
+### Logs of den
+
+The agents of the personal instance read the logs of the services on den. They
+cannot open the journal. `paseo-logs.timer` copies the last day of each log to
+`/srv/cache/paseo/cache/den-logs` every 5 minutes. In the container, that
+folder is `~/.cache/den-logs`, with one file for each service:
+
+```sh
+tail -n 50 ~/.cache/den-logs/keyforge-data.log
+```
+
+- The list of the services is in
+  `mgmt/user/files/scripts/paseo-logs.sh`. To give the agents another log, add
+  its unit there. Do not add `paseo-work`.
+- `den-reconcile.log` has the user layer of the reconcile. The system layer is
+  in the system journal, and the agents do not get it.
+- Do not log a secret in a service on the list.
+- To copy the logs now, run `systemctl --user start paseo-logs.service`.
+
 ### Rotate a token
 
 1. Change the value in `secrets/paseo.sops.json` and apply the infrastructure

@@ -554,3 +554,47 @@ exec "jellyfin-image" {
 
 	Depend => Exec["jellyfin-v2"],
 }
+
+# Copy the service logs into the cache of the personal Paseo instance, so that
+# its agents can check a deploy. See docs/paseo.md.
+file "/home/dmikalova/.local/share/den/" {
+	state => "exists",
+
+	Depend => Exec["jellyfin-image"],
+}
+
+file "/home/dmikalova/.local/share/den/paseo-logs.sh" {
+	state => "exists",
+	content => deploy.readfile("/files/scripts/paseo-logs.sh"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.local/share/den/"],
+}
+
+file "/home/dmikalova/.config/systemd/user/paseo-logs.service" {
+	state => "exists",
+	content => deploy.readfile("/files/systemd/user/paseo-logs.service"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.local/share/den/paseo-logs.sh"],
+}
+
+file "/home/dmikalova/.config/systemd/user/paseo-logs.timer" {
+	state => "exists",
+	content => deploy.readfile("/files/systemd/user/paseo-logs.timer"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/systemd/user/paseo-logs.service"],
+}
+
+# Bump this sentinel for a change to the two units. A change to the script
+# needs no bump, because each run reads it again.
+exec "paseo-logs-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && systemctl --user enable paseo-logs.timer && systemctl --user restart paseo-logs.timer && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/paseo-logs-v* && touch /home/dmikalova/.local/state/den/paseo-logs-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/paseo-logs-v1",
+
+	Depend => File["/home/dmikalova/.config/systemd/user/paseo-logs.timer"],
+}
