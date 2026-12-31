@@ -320,7 +320,7 @@ file "/home/dmikalova/.config/containers/systemd/keyforge-data.container" {
 	Depend => File["/mnt/storage/music/"],
 }
 
-# The hourly deck index build of keyforge-data. See docs/keyforge-data.md.
+# The daily deck index build of keyforge-data. See docs/keyforge-data.md.
 file "/home/dmikalova/.config/containers/systemd/keyforge-data-index.container" {
 	state => "exists",
 	content => deploy.readfile("/files/containers/systemd/keyforge-data-index.container"),
@@ -329,7 +329,7 @@ file "/home/dmikalova/.config/containers/systemd/keyforge-data-index.container" 
 	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data.container"],
 }
 
-# The hourly publish of the card languages of keyforge-data. See
+# The daily publish of the card languages of keyforge-data. See
 # docs/keyforge-data.md.
 file "/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container" {
 	state => "exists",
@@ -417,12 +417,12 @@ exec "paseo-image" {
 # restarts every quadlet, the deck crawler too. The daemon reload installs
 # the unit and restarts no running unit. Bump this sentinel for a change to
 # the file of this quadlet alone.
-exec "keyforge-data-locales-v2" {
+exec "keyforge-data-locales-v3" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-locales.service || true; systemctl --user restart keyforge-data-locales.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-locales-v* && touch /home/dmikalova/.local/state/den/keyforge-data-locales-v2",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-locales.service || true; systemctl --user restart keyforge-data-locales.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-locales-v* && touch /home/dmikalova/.local/state/den/keyforge-data-locales-v3",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/keyforge-data-locales-v2",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-locales-v3",
 
 	Depend => Exec["quadlets-v43"],
 }
@@ -430,14 +430,14 @@ exec "keyforge-data-locales-v2" {
 # Restart the deck crawler and the index build alone, for the same reason.
 # Bump this sentinel for a change to keyforge-data.container or to
 # keyforge-data-index.container.
-exec "keyforge-data-crawl-v4" {
+exec "keyforge-data-crawl-v5" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data.service keyforge-data-index.service || true; systemctl --user restart keyforge-data.service keyforge-data-index.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-crawl-v* && touch /home/dmikalova/.local/state/den/keyforge-data-crawl-v4",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data.service keyforge-data-index.service || true; systemctl --user restart keyforge-data.service keyforge-data-index.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-crawl-v* && touch /home/dmikalova/.local/state/den/keyforge-data-crawl-v5",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/keyforge-data-crawl-v4",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-crawl-v5",
 
-	Depend => Exec["keyforge-data-locales-v2"],
+	Depend => Exec["keyforge-data-locales-v3"],
 }
 
 # ComfyUI, the image diffusion runner. It shares the card with llama-swap. See
@@ -447,7 +447,7 @@ file "/home/dmikalova/.config/containers/systemd/comfyui.container" {
 	content => deploy.readfile("/files/containers/systemd/comfyui.container"),
 	mode => "0644",
 
-	Depend => Exec["keyforge-data-locales-v2"],
+	Depend => Exec["keyforge-data-locales-v3"],
 }
 
 # The same exception to the shared hardening as llama-swap. See the file for why.

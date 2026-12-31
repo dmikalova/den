@@ -23,10 +23,10 @@ EnvironmentFile=/run/den-env/keyforge-data.env
 # a time, well under 1 GB.
 Environment=GOMEMLIMIT=2GiB
 # Publish the file and the card images of each language in the raw store
-# every hour, and the list of the languages (data/locales.json), to the
+# every day, and the list of the languages (data/locales.json), to the
 # public bucket mklv-keyforge-cards-public. It publishes only the files that
 # changed. A failed run is logged, and the next one tries again.
-Exec=publish-locales -every 1h
+Exec=publish-locales -every 24h
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
 [Service]

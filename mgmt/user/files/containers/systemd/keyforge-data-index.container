@@ -26,7 +26,7 @@ EnvironmentFile=/run/den-env/keyforge-data.env
 # 7.3 GB. The limit makes the garbage collector run before the heap grows
 # to twice that.
 Environment=GOMEMLIMIT=12GiB
-# Build the deck index from every crawl every hour, and publish it to the
+# Build the deck index from every crawl every day, and publish it to the
 # private bucket that decks.keyforge.cards reads (ADR 0009 in keyforge-data).
 # A failed build is logged, and the next one tries again.
 # After each publish, the build puts the decks with a card object without
@@ -38,7 +38,7 @@ Environment=GOMEMLIMIT=12GiB
 # stack lets the keyforge-data-den account update that service.
 # Since 1.279.0 the build also deletes the deck_delta segment objects of the
 # rows that it prunes, under gs://mklv-keyforge-data/decks/delta.
-Exec=build-index -out gs://mklv-keyforge-data/decks/index -public mklv-keyforge-cards-public -every 1h -live gs://mklv-keyforge-cards/raw/mv-live -live-dir /data/live -roll projects/mklv-infrastructure/locations/us-west1/services/keyforge-decks
+Exec=build-index -out gs://mklv-keyforge-data/decks/index -public mklv-keyforge-cards-public -every 24h -live gs://mklv-keyforge-cards/raw/mv-live -live-dir /data/live -roll projects/mklv-infrastructure/locations/us-west1/services/keyforge-decks
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
 [Service]

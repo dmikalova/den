@@ -34,21 +34,22 @@ and nothing else. The infrastructure repository makes it in `den/secrets`.
 
 ## The deck index
 
-The `keyforge-data-index` quadlet runs `kfdata build-index -every 1h` on the
-same image (ADR 0009 in keyforge-data). Each hour it builds the deck catalog
+The `keyforge-data-index` quadlet runs `kfdata build-index -every 24h` on the
+same image (ADR 0009 in keyforge-data). Each day it builds the deck catalog
 from every crawl in the raw store, which it mounts read-only, and publishes
 it to `gs://mklv-keyforge-data/decks/index`. decks.keyforge.cards loads that
 snapshot at boot.
 
 The crawler also writes each new deck to the `deck_delta` table, so the site
-shows it before the next snapshot. A row has only a sequence number. The
+shows it before the next snapshot. An instance applies the rows of one day or
+less at boot. A row has only a sequence number. The
 decks of one write are one segment object in
 `gs://mklv-keyforge-data/decks/delta` (`KFDATA_DELTA_URL`), so the site takes
 the decks from the bucket and not from the database. The index build deletes
 a segment with its last row. It reads the `deck_refresh` queue between
 the feed pages: the decks that people ask for on the site go first. Both use
 `KFDATA_DATABASE_URL`, the `keyforge_data` role in Supabase. Without the
-database the crawl goes on, and only the hourly snapshot has the new decks.
+database the crawl goes on, and only the daily snapshot has the new decks.
 
 The env file has two values:
 
@@ -66,16 +67,16 @@ cards of a released set do not change. To run it after a new release, name
 the languages in the `Exec=` line of `keyforge-data.container`, for example
 `-locales=de,fr`. Then restart the crawler.
 
-The `keyforge-data-locales` quadlet runs `kfdata publish-locales -every 1h`
-on the same image. Each hour it reads the card objects of each language in
+The `keyforge-data-locales` quadlet runs `kfdata publish-locales -every 24h`
+on the same image. Each day it reads the card objects of each language in
 the raw store, which it mounts read-only. It publishes the changed language
 files, the missing card images of each language, and `data/locales.json` to
 the public bucket `mklv-keyforge-cards-public`. The sites then show a new
-language within an hour of its crawl. The `keyforge-data-den` service
+language within a day of its crawl. The `keyforge-data-den` service
 account can write only the `data/cards/`, `data/locales.json` and
 `images/cards/` paths of that bucket.
 
-The `keyforge-data-locales-v2` exec in `mgmt/user/main.mcl` starts the
+The `keyforge-data-locales-v3` exec in `mgmt/user/main.mcl` starts the
 quadlet without a quadlets sentinel bump, so the crawler does not restart.
 
 Logs: `journalctl --user -u keyforge-data-locales`.
@@ -104,16 +105,16 @@ of about 7.3 GB, and the snapshot is about 560 MB.
 ## Planned changes
 
 ADR 0017 of keyforge-data gives every deck a registration date. The user
-decided these changes on 2026-12-31. They are not built yet, and the quadlets
-above still show the current state. The work is in the tracker at
+decided these changes on 2026-12-31. The index build and the language publish
+run each day now (T-110, amendment of 2026-12-31 in ADR 0009). The copy of
+the raw store to the bucket stays hourly. The other changes are not built
+yet. The work is in the tracker at
 tasks.mklv.tech (the project `keyforge/data`).
 
 - The crawler takes its next slice from a list that a daily dates job
   writes. The list replaces the house slices of the deck backfill. The goal
   is a feed place and a Master Vault record for every deck, which takes 6
   months or more.
-- The index build and the language publish run one time each day, not each
-  hour. The copy of the raw store to the bucket stays hourly.
 - den copies the records of data.keyforge.cards into its raw store each
   day, and a compaction removes the repeats of a deck.
 - The dates job writes `progress.csv` to the private data bucket.
