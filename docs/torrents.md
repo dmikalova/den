@@ -59,6 +59,27 @@ The names of the settings changed in rTorrent 0.16. Many guides show the old
 names. Some old names still load and have no effect, so read the value back
 through the RPC after a change.
 
+## Stop seeding: the `no-seed` tag
+
+A torrent with the Flood tag `no-seed` stops when it is complete. The data is
+already in `/downloads/complete` by then, so the torrent is done: it keeps its
+files, uploads nothing, and stays in the list as stopped.
+
+- Add the tag in Flood, when you add the torrent or later.
+- A torrent that already seeds stops within a minute of the tag.
+- Remove the tag, then start the torrent, to seed it again. While the tag is
+  on, a torrent that you start by hand stops again within a minute.
+
+Flood keeps its tags in `d.custom1`, a comma separated list. `rtorrent.rc`
+matches `no-seed` as a whole tag, so `no-seed-later` does not match.
+
+rTorrent can also stop at a ratio or a time, with no tag. den sets none of
+these, because most torrents here seed for the trackers. For a global rule,
+`ratio.min.set` (in percent, so 200 is 2.0), `ratio.max.set`,
+`ratio.upload.set` and `group.seeding.ratio.command = d.stop=` stop a torrent
+at a ratio, and a `schedule` that reads `d.timestamp.finished` stops it after
+a time.
+
 ## Theme
 
 The light mode of Flood uses the Monokai Pro Light colors. The dark mode keeps

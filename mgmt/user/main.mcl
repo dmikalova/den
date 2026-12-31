@@ -363,12 +363,12 @@ exec "quadlets-v43" {
 # Restart the vpn pod alone, without a quadlets sentinel bump. Bump this
 # sentinel for a change to rtorrent.rc or to a file of a unit in the pod.
 # v4 removes the old directories, if they are empty.
-exec "vpn-pod-v8" {
+exec "vpn-pod-v9" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/gluetun.env ]; then systemctl --user reset-failed vpn-pod.service gluetun.service rtorrent.service flood.service slskd.service || true; systemctl --user restart vpn-pod.service; fi && { rm -f /srv/appdata/rtorrent/session/rtorrent.input_history; rmdir /srv/appdata/rtorrent/session /mnt/storage/downloads/soulseek/.incomplete /mnt/storage/downloads/soulseek /mnt/storage/downloads 2>/dev/null || true; } && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/vpn-pod-v* && touch /home/dmikalova/.local/state/den/vpn-pod-v8",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/gluetun.env ]; then systemctl --user reset-failed vpn-pod.service gluetun.service rtorrent.service flood.service slskd.service || true; systemctl --user restart vpn-pod.service; fi && { rm -f /srv/appdata/rtorrent/session/rtorrent.input_history; rmdir /srv/appdata/rtorrent/session /mnt/storage/downloads/soulseek/.incomplete /mnt/storage/downloads/soulseek /mnt/storage/downloads 2>/dev/null || true; } && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/vpn-pod-v* && touch /home/dmikalova/.local/state/den/vpn-pod-v9",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/vpn-pod-v8",
+	creates => "/home/dmikalova/.local/state/den/vpn-pod-v9",
 
 	Depend => Exec["quadlets-v43"],
 }
@@ -382,7 +382,7 @@ exec "flood-v2" {
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/flood-v2",
 
-	Depend => Exec["vpn-pod-v8"],
+	Depend => Exec["vpn-pod-v9"],
 }
 
 # The API socket that the Beszel agent reads the container metrics from. Only

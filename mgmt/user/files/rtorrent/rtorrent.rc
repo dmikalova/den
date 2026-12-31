@@ -68,3 +68,14 @@ method.set_key = event.download.finished, den_move, "branch=(string.starts_with,
 # torrent from it and keeps the file. The session has its own copy. Flood
 # clears d.tied_to_file, so d.delete_tied does not find the file.
 method.set_key = event.download.inserted_new, den_meta, "execute.nothrow=rm,-f,(cat,/downloads/incomplete/,(d.hash),.meta),(cat,(d.directory),/,(d.hash),.meta)"
+
+# A torrent with the Flood tag no-seed stops when it is complete. The data
+# stays in /downloads/complete. Flood keeps the tags in d.custom1, as a comma
+# separated list, so the commas around the list make the match exact.
+method.insert = d.den_noseed, simple, "string.contains=(cat,\",\",(d.custom1),\",\"),\",no-seed,\""
+method.insert = d.den_stop_noseed, private|simple, "branch=\"and={d.complete=,d.state=,d.den_noseed=}\",d.stop="
+method.set_key = event.download.finished, den_noseed, d.den_stop_noseed=
+
+# A tag that someone adds to a torrent that already seeds takes effect within
+# a minute. A torrent that someone starts again by hand stops again then too.
+schedule = den_noseed, 60, 60, "d.multicall2=seeding,d.den_stop_noseed="
