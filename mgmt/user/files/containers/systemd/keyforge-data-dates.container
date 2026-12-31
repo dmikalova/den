@@ -1,0 +1,39 @@
+[Unit]
+Description=keyforge-data deck-dates, the daily registration dates of every deck
+# The raw store is on /srv/appdata. The job only reads it.
+RequiresMountsFor=/srv/appdata
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=keyforge-data-dates
+# Pinned. The first image with deck-dates is 1.287.0. Renovate bumps it as the
+# other keyforge-data quadlets.
+Image=ghcr.io/dmikalova/keyforge-data:1.287.0
+# The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
+# as in keyforge-data.container.
+UserNS=keep-id:uid=65532,gid=65532
+# The raw store, read-only. The crawler is the only writer.
+Volume=/srv/appdata/keyforge-data/raw:/data/raw:ro
+# The records of data.keyforge.cards, read-only. The index build of
+# keyforge-data-index.container pulls them each hour, so this job does not.
+Volume=/srv/cache/keyforge-data/live:/data/live:ro
+# The same env file as the crawler: KFDATA_GCP_CREDENTIALS, the key of the
+# keyforge-data-den service account. It reads the DoK file in
+# gs://mklv-keyforge-cards/raw/dok and writes gs://mklv-keyforge-data/dates.
+EnvironmentFile=/run/den-env/keyforge-data.env
+# The run holds 3.6M decks and the feed places: about 1.5 GB.
+Environment=GOMEMLIMIT=4GiB
+# Each day at 00:30 UTC (and at start, if the row of yesterday is missing)
+# make the dates of every deck (ADR 0017 in keyforge-data): deck-dates.tsv.zst
+# and one row in progress.csv, both in gs://mklv-keyforge-data/dates. A failed
+# run is logged, and the job tries again after 15 minutes.
+Exec=deck-dates -daily -live-dir /data/live
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+
+[Service]
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=default.target
