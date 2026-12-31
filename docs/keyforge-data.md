@@ -41,8 +41,10 @@ it to `gs://mklv-keyforge-data/decks/index`. decks.keyforge.cards loads that
 snapshot at boot.
 
 The crawler also writes each new deck to the `deck_delta` table, so the site
-shows it before the next snapshot. An instance applies the rows of one day or
-less at boot. A row has only a sequence number. The
+shows it before the next snapshot. An instance applies about one day of rows
+at boot. A failed build waits for the next run, so the rows of two days wait
+for the prune and the next boot. The same holds for a failed language publish.
+On 2026-12-31 one day of segments was 25 objects and 52 KiB. A row has only a sequence number. The
 decks of one write are one segment object in
 `gs://mklv-keyforge-data/decks/delta` (`KFDATA_DELTA_URL`), so the site takes
 the decks from the bucket and not from the database. The index build deletes

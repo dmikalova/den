@@ -1,5 +1,5 @@
 [Unit]
-Description=keyforge-data publish-locales, the hourly publish of the card languages
+Description=keyforge-data publish-locales, the daily publish of the card languages
 # The raw store is on /srv/appdata. The publish only reads it.
 RequiresMountsFor=/srv/appdata
 After=network-online.target

@@ -1,5 +1,5 @@
 [Unit]
-Description=keyforge-data build-index, the hourly deck catalog snapshot
+Description=keyforge-data build-index, the daily deck catalog snapshot
 # The raw store is on /srv/appdata. The build only reads it.
 RequiresMountsFor=/srv/appdata
 After=network-online.target
