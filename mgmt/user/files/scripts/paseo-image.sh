@@ -25,7 +25,8 @@ for app in paseo paseo-work; do
   busy=0
   for pause in 0 "${gap}"; do
     sleep "${pause}"
-    if ! busy="$(working "${app}")"; then
+    # An empty answer is not a zero.
+    if ! busy="$(working "${app}")" || ! [[ "${busy}" =~ ^[0-9]+$ ]]; then
       echo "<4>paseo-image: ${app} does not list its agents; no restart"
       continue 2
     fi
