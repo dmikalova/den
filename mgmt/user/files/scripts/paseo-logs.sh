@@ -28,8 +28,8 @@ copy() {
 # The two Paseo instances are not in the list. The personal agents must not
 # read the work instance, and an agent does not need its own daemon log.
 for unit in beszel comfyui flood gluetun jellyfin keyforge-data \
-  keyforge-data-index keyforge-data-locales llama-swap paseo-image rtorrent \
-  slskd; do
+  keyforge-data-dates keyforge-data-index keyforge-data-locales llama-swap \
+  paseo-image rtorrent slskd; do
   copy "${unit}" --unit="${unit}"
 done
 # Only the user layer of the reconcile writes to this journal.
