@@ -12,7 +12,7 @@ dir=/srv/cache/paseo/cache/den-logs
 mkdir -p "${dir}"
 cd -P "${dir}"
 if [ "$(pwd -P)" != "${dir}" ]; then
-  echo "paseo-logs: ${dir} is a link" >&2
+  echo "<3>paseo-logs: ${dir} is a link" >&2
   exit 1
 fi
 
@@ -28,7 +28,8 @@ copy() {
 # The two Paseo instances are not in the list. The personal agents must not
 # read the work instance, and an agent does not need its own daemon log.
 for unit in beszel comfyui flood gluetun jellyfin keyforge-data \
-  keyforge-data-index keyforge-data-locales llama-swap rtorrent slskd; do
+  keyforge-data-index keyforge-data-locales llama-swap paseo-image rtorrent \
+  slskd; do
   copy "${unit}" --unit="${unit}"
 done
 # Only the user layer of the reconcile writes to this journal.

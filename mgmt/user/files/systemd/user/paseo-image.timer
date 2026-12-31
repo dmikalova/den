@@ -1,0 +1,8 @@
+[Unit]
+Description=Look for a new Paseo image every 5 minutes
+
+[Timer]
+OnCalendar=*:2/5
+
+[Install]
+WantedBy=timers.target

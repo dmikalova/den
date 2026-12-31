@@ -400,19 +400,6 @@ exec "beszel-v3" {
 	Depend => Exec["podman-socket-v1"],
 }
 
-# Restart Paseo when its image tag changes, so a Renovate merge needs no
-# sentinel bump.
-exec "paseo-image" {
-	Meta:retry => 3,
-	Meta:delay => 15000,
-	cmd => deploy.readfile("/files/scripts/paseo-image.sh"),
-	ifcmd => deploy.readfile("/files/scripts/paseo-image-stale.sh"),
-	shell => "/bin/bash",
-	ifshell => "/bin/bash",
-
-	Depend => Exec["quadlets-v43"],
-}
-
 # Start the locales quadlet without a quadlets sentinel bump. A bump
 # restarts every quadlet, the deck crawler too. The daemon reload installs
 # the unit and restarts no running unit. Bump this sentinel for a change to
@@ -597,4 +584,42 @@ exec "paseo-logs-v1" {
 	creates => "/home/dmikalova/.local/state/den/paseo-logs-v1",
 
 	Depend => File["/home/dmikalova/.config/systemd/user/paseo-logs.timer"],
+}
+
+# Restart Paseo on a new image, so a Renovate merge needs no sentinel bump. A
+# timer does it and not this graph: the restart waits until no agent works, and
+# a reconcile must not wait for that.
+file "/home/dmikalova/.local/share/den/paseo-image.sh" {
+	state => "exists",
+	content => deploy.readfile("/files/scripts/paseo-image.sh"),
+	mode => "0644",
+
+	Depend => Exec["paseo-logs-v1"],
+}
+
+file "/home/dmikalova/.config/systemd/user/paseo-image.service" {
+	state => "exists",
+	content => deploy.readfile("/files/systemd/user/paseo-image.service"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.local/share/den/paseo-image.sh"],
+}
+
+file "/home/dmikalova/.config/systemd/user/paseo-image.timer" {
+	state => "exists",
+	content => deploy.readfile("/files/systemd/user/paseo-image.timer"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/systemd/user/paseo-image.service"],
+}
+
+# Bump this sentinel for a change to the two units.
+exec "paseo-image-timer-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && systemctl --user enable paseo-image.timer && systemctl --user restart paseo-image.timer && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/paseo-image-timer-v* && touch /home/dmikalova/.local/state/den/paseo-image-timer-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/paseo-image-timer-v1",
+
+	Depend => File["/home/dmikalova/.config/systemd/user/paseo-image.timer"],
 }

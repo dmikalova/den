@@ -198,9 +198,21 @@ A thread is one agent that works across repos. See the
 ## Update the image
 
 Renovate opens a pull request after the paseo repo releases an image. Merge the
-pull request. `den-reconcile` writes the new quadlet files. The `paseo-image`
-step in `mgmt/user/main.mcl` then restarts each instance on the new image. A
-restart stops the running agents.
+pull request at any time. `den-reconcile` writes the new quadlet files and
+ends, so the deploy in GitHub Actions does not wait for the agents.
+
+`paseo-image.timer` looks for a new image every 5 minutes. It pulls the image,
+and it restarts an instance when none of its agents works. A turn, a helper and
+a command in the background all count as work. While it waits, it writes the
+number of agents to the journal:
+
+```sh
+journalctl --user -u paseo-image -n 5
+```
+
+There is no time limit. To restart at once, for example when a stuck agent
+holds the update, run `systemctl --user restart paseo.service`. Paseo then
+continues the turns that ran.
 
 For a change to a `.container` file that keeps the image tag, bump the
 `quadlets` version in `mgmt/user/main.mcl` and in
