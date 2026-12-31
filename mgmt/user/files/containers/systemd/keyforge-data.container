@@ -45,11 +45,7 @@ Environment=KFDATA_DELTA_URL=gs://mklv-keyforge-data/decks/delta
 # The language backfill is off (-locales=): the translated cards of a released
 # set do not change. To run it after a new release, name the languages, for
 # example -locales=de,fr, and empty the flag when the log shows left=0.
-# -slices reads two Call of the Archons name slices before the feed backfill
-# (since 1.286.0): the gate of ADR 0017 in keyforge-data, which compares their
-# order with Decks of KeyForge. Remove the flag when the log shows
-# msg="slices done".
-Exec=crawl-decks -crawl decks -seed sets-20261126 -slices 341/agge,341/arch -tail 0 -queue=false -locales= -live-dir /data/live -push gs://mklv-keyforge-cards/raw/mv
+Exec=crawl-decks -crawl decks -seed sets-20261126 -tail 0 -queue=false -locales= -live-dir /data/live -push gs://mklv-keyforge-cards/raw/mv
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 # podman waits 10 s by default and then kills the container. The crawl saves
 # its state and makes a last copy to the bucket after a stop, which takes

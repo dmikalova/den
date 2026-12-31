@@ -439,12 +439,12 @@ exec "keyforge-data-dates-v1" {
 # Restart the deck crawler and the index build alone, for the same reason.
 # Bump this sentinel for a change to keyforge-data.container or to
 # keyforge-data-index.container.
-exec "keyforge-data-crawl-v5" {
+exec "keyforge-data-crawl-v6" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data.service keyforge-data-index.service || true; systemctl --user restart keyforge-data.service keyforge-data-index.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-crawl-v* && touch /home/dmikalova/.local/state/den/keyforge-data-crawl-v5",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data.service keyforge-data-index.service || true; systemctl --user restart keyforge-data.service keyforge-data-index.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-crawl-v* && touch /home/dmikalova/.local/state/den/keyforge-data-crawl-v6",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/keyforge-data-crawl-v5",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-crawl-v6",
 
 	Depend => Exec["keyforge-data-locales-v3"],
 }
