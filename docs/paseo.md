@@ -102,8 +102,9 @@ repo copies them into the `den-host` secret:
   `PASEO_TASKS_TOKEN`.
 - `PASEO_SETUP_GCP_KEY` is the key of the `paseo-reader` service account, for
   the personal instance only. With it, `gcloud` and `bq` read logs, metrics,
-  Cloud Run services, DNS records and the billing export. The account cannot
-  change anything, and it cannot read secrets or buckets. The `den/secrets`
+  Cloud Run services, DNS records, the billing export and the two private
+  KeyForge buckets (see [Bucket access](#bucket-access)). The account cannot
+  change anything, and it cannot read secrets. The `den/secrets`
   stack of the infrastructure repo makes the key, and `den-host` gets it as
   `PASEO_GCP_KEY`. To replace the key, apply that stack with
   `-replace=google_service_account_key.paseo_reader`.
@@ -129,6 +130,24 @@ in the infrastructure repo. Both instances get the same key:
 
 To add a key, add it to the `den-host` secret and to `den-user-env.service`.
 Then bump the version of `den-user-env-units` in `mgmt/main.mcl`.
+
+### Bucket access
+
+The agents of the personal instance read `gs://mklv-keyforge-cards` and
+`gs://mklv-keyforge-data` all the time. They can write only while you permit
+it. The design is in ADR 0008 of the infrastructure repo.
+
+1. The agent asks for write access. It says what it will change.
+2. Open the access on your computer: `paseo-write 2h`. The maximum is 24 hours.
+3. The agent adds
+   `--impersonate-service-account=paseo-writer@mklv-infrastructure.iam.gserviceaccount.com`
+   to each `gcloud storage` command that writes.
+4. The access closes at the end time. To close it before that, run
+   `paseo-write off`. A token that an agent already has works for up to
+   1 hour more.
+
+`paseo-write status` shows the end time, or `closed`. The write access covers
+`raw/` in the first bucket and all of the second bucket.
 
 ### Rotate a token
 
