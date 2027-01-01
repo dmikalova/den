@@ -80,6 +80,7 @@ repo copies them into the `den-host` secret:
 | `DM_GH_TOKEN`                | `PASEO_GH_TOKEN`                     | `GH_TOKEN`                      |
 | `DM_NOTION_TOKEN`            | `PASEO_NOTION_TOKEN`                 | `NOTION_TOKEN`                  |
 | `DM_ANTHROPIC_API_KEY`       | `PASEO_ANTHROPIC_API_KEY`            | `PASEO_SETUP_ANTHROPIC_API_KEY` |
+| `DM_MKLV_TECH_TOKEN_AGENT`   | `PASEO_TASKS_TOKEN`                  | `TASKS_TOKEN`                   |
 | `GS_PASSWORD`                | `PASEO_WORK_PASSWORD`                | `PASEO_PASSWORD`                |
 | `GS_CLAUDE_CODE_OAUTH_TOKEN` | `PASEO_WORK_CLAUDE_CODE_OAUTH_TOKEN` | `CLAUDE_CODE_OAUTH_TOKEN`       |
 | `GS_GH_TOKEN`                | `PASEO_WORK_GH_TOKEN`                | `GH_TOKEN`                      |
@@ -96,10 +97,9 @@ repo copies them into the `den-host` secret:
   agents need with the integration. If the value is empty, the instance has no
   Notion server.
 
-- `TASKS_TOKEN` is the agent token of the tracker at `tasks.mklv.tech`, for the
-  personal instance only. It is not in `paseo.sops.json`: the `tasks` stack of
-  the infrastructure repo makes it and `den-host` gets it as
-  `PASEO_TASKS_TOKEN`.
+- `TASKS_TOKEN` is for the tracker at `tasks.mklv.tech`, for the personal
+  instance only. It is a personal token of `login.mklv.tech` with the scope
+  `tasks:agents`. The user makes and revokes it on `login.mklv.tech/account`.
 - `PASEO_SETUP_GCP_KEY` is the key of the `paseo-reader` service account, for
   the personal instance only. With it, `gcloud` and `bq` read logs, metrics,
   Cloud Run services, DNS records, the billing export and the two private
