@@ -28,7 +28,7 @@ copy() {
 # The two Paseo instances are not in the list. The personal agents must not
 # read the work instance, and an agent does not need its own daemon log.
 for unit in beszel comfyui flood gluetun jellyfin keyforge-data \
-  keyforge-data-dates keyforge-data-index keyforge-data-locales llama-swap \
+  keyforge-data-dates keyforge-data-index keyforge-data-locales keyforge-data-tidy llama-swap \
   paseo-image rtorrent slskd; do
   copy "${unit}" --unit="${unit}"
 done

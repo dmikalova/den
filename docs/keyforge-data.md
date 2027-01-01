@@ -117,8 +117,9 @@ tasks.mklv.tech (the project `keyforge/data`).
   writes. The list replaces the house slices of the deck backfill. The goal
   is a feed place and a Master Vault record for every deck, which takes 6
   months or more.
-- den copies the records of data.keyforge.cards into its raw store each
-  day, and a compaction removes the repeats of a deck.
+- The fold of the records of data.keyforge.cards and the compaction run in
+  the `keyforge-data-tidy` quadlet (see below). They are in a dry run until
+  the user says to stop it (T-109).
 - The dates job writes `progress.csv` to the private data bucket.
 - den runs alone, with no relay in another region.
 
@@ -199,3 +200,33 @@ the image of its tag has the counter. The rows before that have 0.
 
 Logs: `journalctl --user -u keyforge-data-dates`, or
 `~/.cache/den-logs/keyforge-data-dates.log` in the Paseo container.
+
+## The raw store cleanup
+
+The `keyforge-data-tidy` quadlet runs `kfdata tidy -every 24h -at 04:00` on the same
+image (the amendments of 2026-12-31 and 2027-01-01 in ADR 0002 of
+keyforge-data). Each day it does two things:
+
+1. **The fold.** It copies each crawl of
+   `gs://mklv-keyforge-cards/raw/mv-live` that has had no change for 72 hours
+   into the raw store, checks the size and the CRC32C of every file, and only
+   then deletes the objects of the crawl from the bucket and the crawl from
+   `/srv/cache/keyforge-data/live`. The service reads the crawls of the last day
+   before its snapshot, so the 72 hours keep them.
+2. **The compaction.** In each crawl that is done, or that has had no change
+   for 72 hours, it removes a record with the same deck object as the
+   record of the same deck before it, and a dump record of a deck that has a
+   Master Vault record. The fetch time and the feed place of a removed record
+   go to `places.jsonl` in the crawl, which also takes the rows of
+   `feed-order.jsonl` and `order/`. The crawl that the crawler writes to is never
+   rewritten.
+
+The raw store is backed up, but the compaction is one-way: there is no undo
+except the backup and the bucket copy (which the hourly push changes).
+The quadlet starts with `-dry-run`: it logs the numbers and writes nothing. The
+live run is `-delete -compact` in place of `-dry-run`. Switch after the local
+proof of T-109 and the user's yes.
+
+Logs: `journalctl --user -u keyforge-data-tidy`, or
+`~/.cache/den-logs/keyforge-data-tidy.log` in the Paseo container. The
+messages `fold live` and `compact` have the counts.

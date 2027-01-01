@@ -1,0 +1,41 @@
+[Unit]
+Description=keyforge-data tidy, the daily fold of the live records and compaction of the raw store
+# The raw store is on /srv/appdata. This job writes to it.
+RequiresMountsFor=/srv/appdata
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=keyforge-data-tidy
+# Pinned. The first image with tidy is 1.293.0. Renovate does not bump it: change
+# the tag by hand.
+Image=ghcr.io/dmikalova/keyforge-data:1.293.0
+# The image user nonroot is UID 65532. keep-id maps dmikalova to that UID,
+# as in keyforge-data.container.
+UserNS=keep-id:uid=65532,gid=65532
+# The raw store, writable. The compaction rewrites the crawls that have not
+# changed for 72 hours, and the fold adds the crawls of data.keyforge.cards.
+# It never touches a crawl that the crawler writes to.
+Volume=/srv/appdata/keyforge-data/raw:/data/raw
+# The copy of the records of data.keyforge.cards that the index build and the
+# dates job read. The fold removes a crawl from it after the crawl is in the
+# raw store.
+Volume=/srv/cache/keyforge-data/live:/data/live
+# The same env file as the crawler: KFDATA_GCP_CREDENTIALS, the key of the
+# keyforge-data-den service account. It can delete objects in the bucket.
+EnvironmentFile=/run/den-env/keyforge-data.env
+Environment=GOMEMLIMIT=6GiB
+# Each day at 04:00 UTC (amendment of 2026-12-31 in ADR 0002 of keyforge-data):
+# copy the settled crawls of gs://mklv-keyforge-cards/raw/mv-live into the raw
+# store, and compact the raw store.
+# -dry-run: the job only counts and logs what it would do. The user decides
+# when it stops: then replace it with -delete -compact (T-109).
+Exec=tidy -every 24h -at 04:00 -live-dir /data/live -dry-run
+Tmpfs=/tmp:rw,nosuid,nodev,size=64m
+
+[Service]
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=default.target

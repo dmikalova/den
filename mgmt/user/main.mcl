@@ -348,6 +348,16 @@ file "/home/dmikalova/.config/containers/systemd/keyforge-data-dates.container" 
 	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-locales.container"],
 }
 
+# The daily fold of the live records and the compaction of the raw store of
+# keyforge-data. See docs/keyforge-data.md.
+file "/home/dmikalova/.config/containers/systemd/keyforge-data-tidy.container" {
+	state => "exists",
+	content => deploy.readfile("/files/containers/systemd/keyforge-data-tidy.container"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-dates.container"],
+}
+
 exec "quadlets-v43" {
     # Three tries, then report. An exec that cannot succeed will never
     # succeed, and the default is to retry it until the unit times out.
@@ -357,7 +367,7 @@ exec "quadlets-v43" {
     shell => "/bin/bash",
     creates => "/home/dmikalova/.local/state/den/quadlets-v43",
 
-	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-dates.container"],
+	Depend => File["/home/dmikalova/.config/containers/systemd/keyforge-data-tidy.container"],
 }
 
 # Restart the vpn pod alone, without a quadlets sentinel bump. Bump this
@@ -432,6 +442,18 @@ exec "keyforge-data-dates-v2" {
 	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-dates.service || true; systemctl --user restart keyforge-data-dates.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-dates-v* && touch /home/dmikalova/.local/state/den/keyforge-data-dates-v2",
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/keyforge-data-dates-v2",
+
+	Depend => Exec["quadlets-v43"],
+}
+
+# Start the tidy quadlet without a quadlets sentinel bump, for the same
+# reason. Bump this sentinel for a change to the file of this quadlet alone.
+exec "keyforge-data-tidy-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-tidy.service || true; systemctl --user restart keyforge-data-tidy.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-tidy-v* && touch /home/dmikalova/.local/state/den/keyforge-data-tidy-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-tidy-v1",
 
 	Depend => Exec["quadlets-v43"],
 }
