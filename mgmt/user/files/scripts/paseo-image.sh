@@ -5,12 +5,27 @@ set -euo pipefail
 
 quadlets="${HOME}/.config/containers/systemd"
 gap="${PASEO_IMAGE_GAP:-30}"
+patience="${PASEO_IMAGE_PATIENCE:-600}"
 
 # The number of agents and helpers that work. A turn, and a command that runs
 # in the background after a turn, both count.
+#
+# An agent that waits for an answer also has the status "running". After
+# ${patience} seconds without an answer it does not count: Paseo tells it after
+# the restart to ask again. The pause keeps a question that the user reads now.
 working() {
-  podman exec "$1" timeout 30 paseo ls --background --json |
-    jq '[.[] | select(.status == "running" or .status == "initializing" or (.backgroundWork.count // 0) > 0)] | length'
+  local agents requests
+  agents="$(podman exec "$1" timeout 30 paseo ls --background --json)" || return 1
+  requests="$(podman exec "$1" timeout 30 paseo permit ls --json)" || return 1
+  jq -n --argjson agents "${agents}" --argjson requests "${requests}" \
+    --argjson patience "${patience}" '
+    def age: now - (.updatedAt | sub("\\.[0-9]+"; "") | fromdateiso8601);
+    ($requests | map(.agentId)) as $asking
+    | [$agents[]
+        | select(.status == "running" or .status == "initializing" or (.backgroundWork.count // 0) > 0)
+        | select((.status == "running" and (.backgroundWork.count // 0) == 0
+            and (.id | IN($asking[])) and age > $patience) | not)]
+    | length'
 }
 
 for app in paseo paseo-work; do

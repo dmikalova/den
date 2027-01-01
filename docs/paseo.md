@@ -210,6 +210,11 @@ number of agents to the journal:
 journalctl --user -u paseo-image -n 5
 ```
 
+An agent that waits for an answer or a permission does not hold the update for
+more than 10 minutes. The restart removes the open question, and Paseo tells
+the agent to ask it again. A question card of the Threads plugin stays open
+during a restart.
+
 There is no time limit. To restart at once, for example when a stuck agent
 holds the update, run `systemctl --user restart paseo.service`. Paseo then
 continues the turns that ran.
