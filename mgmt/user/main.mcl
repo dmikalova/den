@@ -436,6 +436,18 @@ exec "keyforge-data-dates-v1" {
 	Depend => Exec["quadlets-v43"],
 }
 
+# Restart the index build alone (the deck crawler keeps running). Bump this
+# sentinel for a change to keyforge-data-index.container alone.
+exec "keyforge-data-index-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-index.service || true; systemctl --user restart keyforge-data-index.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-index-v* && touch /home/dmikalova/.local/state/den/keyforge-data-index-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-index-v1",
+
+	Depend => Exec["keyforge-data-dates-v1"],
+}
+
 # Restart the deck crawler and the index build alone, for the same reason.
 # Bump this sentinel for a change to keyforge-data.container or to
 # keyforge-data-index.container.
