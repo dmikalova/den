@@ -426,12 +426,12 @@ exec "keyforge-data-locales-v3" {
 # Start the dates quadlet without a quadlets sentinel bump, for the same
 # reason: the deck crawler keeps running. Bump this sentinel for a change to
 # the file of this quadlet alone.
-exec "keyforge-data-dates-v1" {
+exec "keyforge-data-dates-v2" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-dates.service || true; systemctl --user restart keyforge-data-dates.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-dates-v* && touch /home/dmikalova/.local/state/den/keyforge-data-dates-v1",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-dates.service || true; systemctl --user restart keyforge-data-dates.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-dates-v* && touch /home/dmikalova/.local/state/den/keyforge-data-dates-v2",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/keyforge-data-dates-v1",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-dates-v2",
 
 	Depend => Exec["quadlets-v43"],
 }
@@ -445,18 +445,18 @@ exec "keyforge-data-index-v2" {
 	shell => "/bin/bash",
 	creates => "/home/dmikalova/.local/state/den/keyforge-data-index-v2",
 
-	Depend => Exec["keyforge-data-dates-v1"],
+	Depend => Exec["keyforge-data-dates-v2"],
 }
 
 # Restart the deck crawler and the index build alone, for the same reason.
 # Bump this sentinel for a change to keyforge-data.container or to
 # keyforge-data-index.container.
-exec "keyforge-data-crawl-v7" {
+exec "keyforge-data-crawl-v8" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data.service keyforge-data-index.service || true; systemctl --user restart keyforge-data.service keyforge-data-index.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-crawl-v* && touch /home/dmikalova/.local/state/den/keyforge-data-crawl-v7",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data.service keyforge-data-index.service || true; systemctl --user restart keyforge-data.service keyforge-data-index.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-crawl-v* && touch /home/dmikalova/.local/state/den/keyforge-data-crawl-v8",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/keyforge-data-crawl-v7",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-crawl-v8",
 
 	Depend => Exec["keyforge-data-locales-v3"],
 }

@@ -188,9 +188,11 @@ the sheets in the image. It writes two objects in
 `gs://mklv-keyforge-data/dates`: `deck-dates.tsv.zst` (the estimate, the
 bound and the rule of every deck) and `progress.csv` (one row each day).
 `kfdata status` prints the last rows of `progress.csv` and the estimate of the
-end date. The run takes about 30 seconds and holds about 1.5 GB.
+end date. It also writes `slices.tsv.zst`, the scored list of feed slices that
+the crawler reads (`-scored`), and runs at start when that object is missing.
+The run takes about 2 minutes and holds about 3 GB.
 
-The quadlet has its own sentinel, `keyforge-data-dates-v1`, so a change to it
+The quadlet has its own sentinel, `keyforge-data-dates-v2`, so a change to it
 does not restart the crawler. The requests and the throttles in `progress.csv`
 come from `requests.json` in the raw store, which the crawler writes since
 the image of its tag has the counter. The rows before that have 0.
