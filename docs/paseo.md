@@ -215,6 +215,9 @@ more than 10 minutes. The restart removes the open question, and Paseo tells
 the agent to ask it again. A question card of the Threads plugin stays open
 during a restart.
 
+A thread that waits for an event with `wait_for` does not hold the update. The
+Threads plugin keeps the wait, and continues it after the restart.
+
 There is no time limit. To restart at once, for example when a stuck agent
 holds the update, run `systemctl --user restart paseo.service`. Paseo then
 continues the turns that ran.
