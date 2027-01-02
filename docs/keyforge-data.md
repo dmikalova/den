@@ -198,7 +198,7 @@ end date. It also writes `slices.tsv.zst`, the scored list of feed slices that
 the crawler reads (`-scored`), and runs at start when that object is missing.
 The run takes about 2 minutes and holds about 3 GB.
 
-The quadlet has its own sentinel, `keyforge-data-dates-v2`, so a change to it
+The quadlet has its own sentinel, `keyforge-data-dates-v3`, so a change to it
 does not restart the crawler. The requests and the throttles in `progress.csv`
 come from `requests.json` in the raw store, which the crawler writes since
 the image of its tag has the counter. The rows before that have 0.
