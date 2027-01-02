@@ -17,6 +17,7 @@ Run `mage ci:fix && mage ci:check` before calling work done. It must print
 | `internal/check`       | The assertions behind `den check`                        |
 | `internal/fetch`       | Downloading a file over HTTP and checking its sum        |
 | `internal/gcp`         | Reading Secret Manager with a service account key        |
+| `internal/library`     | Sorting the downloads for Jellyfin, by franchise         |
 | `internal/memtest`     | Fetching the memtest86+ boot image                       |
 | `internal/notify`      | Posting a Discord embed and pinging a healthcheck        |
 | `internal/progress`    | Progress reporting for the long-running commands         |

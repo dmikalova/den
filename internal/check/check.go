@@ -124,6 +124,7 @@ func List(user string) []Check {
 				`[ "$uid" -ge 100000 ]`,
 		},
 		{"jellyfin cannot reach den", egressInternetOnly("jellyfin")},
+		{"jellyfin library sorted", `systemctl --user is-active den-library.timer`},
 
 		// rTorrent maps its files MAP_SHARED, which mergerfs refuses while
 		// cache.files=off. See docs/torrents.md.

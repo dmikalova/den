@@ -1,0 +1,8 @@
+# The franchises that TMDB does not group the way we want.
+#
+# Franchise: start of a title, start of a title
+#
+# A title without a line here still gets a group: a movie goes with the other
+# movies of its TMDB collection, and a show gets a group of its own.
+Blade Runner: Blade Runner, 2036 Nexus Dawn, 2048 Nowhere to Run
+Wizarding World: Harry Potter, Fantastic Beasts

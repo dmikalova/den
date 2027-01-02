@@ -10,6 +10,7 @@
 //	den bootstrap [flags]
 //	den apply [flags]
 //	den check [flags]
+//	den library [flags]
 //	den notify [flags] [message]
 //	den version
 //	den help
@@ -69,6 +70,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		err = applyHost(ctx, args[1:], stdout, stderr)
 	case args[0] == "check":
 		err = checkHost(ctx, args[1:], stdout, stderr)
+	case args[0] == "library":
+		err = libraryHost(ctx, args[1:], stdout, stderr)
 	case args[0] == "notify":
 		err = notifyHost(ctx, args[1:], stdout, stderr)
 	case args[0] == "ping":
@@ -100,6 +103,7 @@ Usage:
   den bootstrap [flags]              take a fresh install to a checked den
   den apply [flags]                  converge den's root layer with mgmt
   den check [flags]                  run the smoke checks against a host
+  den library [flags]                sort the downloads for Jellyfin, from den
   den notify [flags] [message]       report an event to Discord, from den
   den ping [flags] <check>           feed a dead-man's switch, from den
   den secrets fetch [flags]          explode den's runtime secret into /run
