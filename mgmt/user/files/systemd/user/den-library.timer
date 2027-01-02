@@ -1,0 +1,8 @@
+[Unit]
+Description=Sort the downloads for Jellyfin every 5 minutes
+
+[Timer]
+OnCalendar=*:3/5
+
+[Install]
+WantedBy=timers.target

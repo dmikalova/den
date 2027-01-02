@@ -575,12 +575,13 @@ file "/home/dmikalova/.config/containers/systemd/jellyfin.container" {
 # Start Jellyfin without a quadlets sentinel bump, for the same reason as
 # ComfyUI. Bump this sentinel for a change to the files of this quadlet.
 # v2 also removes the writable rootfs drop-in, because mgmt does not delete it.
-exec "jellyfin-v2" {
+# v3 mounts the sorted library.
+exec "jellyfin-v3" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && rm -rf /home/dmikalova/.config/containers/systemd/jellyfin.container.d && systemctl --user daemon-reload && if [ -f /run/den-env/jellyfin.env ]; then systemctl --user reset-failed jellyfin.service || true; systemctl --user restart jellyfin.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/jellyfin-v* && touch /home/dmikalova/.local/state/den/jellyfin-v2",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && rm -rf /home/dmikalova/.config/containers/systemd/jellyfin.container.d && systemctl --user daemon-reload && if [ -f /run/den-env/jellyfin.env ]; then systemctl --user reset-failed jellyfin.service || true; systemctl --user restart jellyfin.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/jellyfin-v* && touch /home/dmikalova/.local/state/den/jellyfin-v3",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/jellyfin-v2",
+	creates => "/home/dmikalova/.local/state/den/jellyfin-v3",
 
 	Depend => File["/home/dmikalova/.config/containers/systemd/jellyfin.container"],
 }
@@ -595,7 +596,7 @@ exec "jellyfin-image" {
 	shell => "/bin/bash",
 	ifshell => "/bin/bash",
 
-	Depend => Exec["jellyfin-v2"],
+	Depend => Exec["jellyfin-v3"],
 }
 
 # Copy the service logs into the cache of the personal Paseo instance, so that
@@ -678,4 +679,42 @@ exec "paseo-image-timer-v1" {
 	creates => "/home/dmikalova/.local/state/den/paseo-image-timer-v1",
 
 	Depend => File["/home/dmikalova/.config/systemd/user/paseo-image.timer"],
+}
+
+# Sort the downloads into the library of Jellyfin, by franchise. See
+# docs/jellyfin.md.
+file "/home/dmikalova/.local/share/den/franchises.txt" {
+	state => "exists",
+	content => deploy.readfile("/files/jellyfin/franchises.txt"),
+	mode => "0644",
+
+	Depend => Exec["paseo-image-timer-v1"],
+}
+
+file "/home/dmikalova/.config/systemd/user/den-library.service" {
+	state => "exists",
+	content => deploy.readfile("/files/systemd/user/den-library.service"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.local/share/den/franchises.txt"],
+}
+
+file "/home/dmikalova/.config/systemd/user/den-library.timer" {
+	state => "exists",
+	content => deploy.readfile("/files/systemd/user/den-library.timer"),
+	mode => "0644",
+
+	Depend => File["/home/dmikalova/.config/systemd/user/den-library.service"],
+}
+
+# Bump this sentinel for a change to the two units. A change to the franchises
+# needs no bump, because each run reads them again.
+exec "den-library-v1" {
+	Meta:retry => 3,
+	Meta:delay => 15000,
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && systemctl --user enable den-library.timer && systemctl --user restart den-library.timer && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/den-library-v* && touch /home/dmikalova/.local/state/den/den-library-v1",
+	shell => "/bin/bash",
+	creates => "/home/dmikalova/.local/state/den/den-library-v1",
+
+	Depend => File["/home/dmikalova/.config/systemd/user/den-library.timer"],
 }

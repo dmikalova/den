@@ -18,14 +18,42 @@ it is, run `tailscale ping <phone>` on den. `via DERP` is a relay.
 
 ## The library
 
-The `Downloads` library is `~/data/rtorrent/complete`, read-only. rTorrent
-moves a torrent there when it is complete, so Jellyfin does not show a partial
-file. The library is mixed: it has movies and episodes. Jellyfin shows an
-episode as a movie with the name of its file, because the files have no folder
-for each series.
+The home page shows `Collections` first. Each collection is a franchise. It has
+the movies and the show seasons of the franchise together, in order of release.
+A season opens to its episodes. `All Videos` is the flat list of all titles, and
+gives the home page its row of new videos. To hide it, go to the home settings
+of the user.
 
-Jellyfin looks for new files when they arrive, and also at each scheduled
-scan.
+`den library` does this. `den-library.timer` starts it every 5 minutes.
+
+1. It reads the names of the files in `~/data/rtorrent/complete`.
+2. It makes a folder for each movie and each show in
+   `/srv/cache/jellyfin-library/videos`. The folders have links to the
+   downloads. The downloads do not move, so rTorrent continues to seed them.
+3. If a download changed, it starts a scan in Jellyfin and puts each title in
+   its franchise.
+
+Jellyfin puts a movie with the other movies of its TMDB collection. A title with
+no franchise gets a collection of its own.
+
+### Add a franchise
+
+TMDB does not group shows, and it does not have all short films. For these, add
+a line to `mgmt/user/files/jellyfin/franchises.txt`:
+
+```text
+Blade Runner: Blade Runner, 2036 Nexus Dawn, 2048 Nowhere to Run
+```
+
+The name of the franchise comes first. Then put the start of each title. Push
+the change, and den does the rest. If you rename a franchise, delete the old
+collection in Jellyfin.
+
+### Correct a title
+
+If `den library` does not find a title on TMDB, it writes `no metadata for` and
+the title to the journal of `den-library.service`. Use `Identify` in the menu of
+the title in Jellyfin.
 
 ## Video conversion
 
@@ -67,7 +95,7 @@ go back, restore `/srv/appdata/jellyfin` from a backup.
 ## The login
 
 `den-app-login` makes the account, the library and the GPU settings at the
-first start. At each start, it sets the library to keep subtitles in `/config`,
+first start. At each start, it sets the libraries to keep subtitles in `/config`,
 because the media is read-only. It cannot change an account that exists.
 
 1. Change `JELLYFIN_USERNAME` or `JELLYFIN_PASSWORD` in
@@ -81,10 +109,11 @@ because the media is read-only. It cannot change an account that exists.
 
 ## State
 
-| Data                                | Path on den             | Kopia |
-| ----------------------------------- | ----------------------- | ----- |
-| The account, library and settings   | `/srv/appdata/jellyfin` | yes   |
-| The images and the converted video  | `/srv/cache/jellyfin`   | no    |
+| Data                               | Path on den                   | Kopia |
+| ---------------------------------- | ----------------------------- | ----- |
+| The account, library and settings  | `/srv/appdata/jellyfin`       | yes   |
+| The images and the converted video | `/srv/cache/jellyfin`         | no    |
+| The links to the downloads         | `/srv/cache/jellyfin-library` | no    |
 
 ## Do not make it public
 

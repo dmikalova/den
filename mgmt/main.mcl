@@ -715,12 +715,12 @@ exec "den-reconcile-units-v2" {
 #
 # den itself does the reporting, so the binary has to be on the host. Bump the
 # version here and in den-install.sh together.
-exec "den-binary-v3.55.0" {
+exec "den-binary-v3.87.0" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
 	cmd => deploy.readfile("/files/scripts/den-install.sh"),
 	shell => "/bin/bash",
-	creates => "/var/lib/den/den-binary-v3.55.0",
+	creates => "/var/lib/den/den-binary-v3.87.0",
 
 	Depend => File["/var/lib/den/"],
 }
@@ -730,7 +730,7 @@ file "/etc/systemd/system/den-notify@.service" {
 	content => deploy.readfile("/files/etc/systemd/system/den-notify@.service"),
 	mode => "0644",
 
-	Depend => Exec["den-binary-v3.55.0"],
+	Depend => Exec["den-binary-v3.87.0"],
 }
 
 # No mode: see /var/lib/den/ above.
@@ -1275,13 +1275,14 @@ exec "comfyui-dirs-v1" {
 }
 
 # The ground under the Jellyfin quadlet. The accounts and the library are on
-# /srv/appdata, which is backed up. See docs/jellyfin.md.
-exec "jellyfin-dirs-v1" {
+# /srv/appdata, which is backed up. v2 makes the directory of the sorted
+# library, which den can make again. See docs/jellyfin.md.
+exec "jellyfin-dirs-v2" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "install -d -o dmikalova -g dmikalova -m 0755 /srv/appdata/jellyfin /srv/cache/jellyfin && touch /var/lib/den/jellyfin-dirs-v1",
+	cmd => "install -d -o dmikalova -g dmikalova -m 0755 /srv/cache/jellyfin-library /srv/cache/jellyfin-library/videos && { [ -d /srv/appdata/jellyfin ] || install -d -o dmikalova -g dmikalova -m 0755 /srv/appdata/jellyfin; } && { [ -d /srv/cache/jellyfin ] || install -d -o dmikalova -g dmikalova -m 0755 /srv/cache/jellyfin; } && rm -f /var/lib/den/jellyfin-dirs-v* && touch /var/lib/den/jellyfin-dirs-v2",
 	shell => "/bin/bash",
-	creates => "/var/lib/den/jellyfin-dirs-v1",
+	creates => "/var/lib/den/jellyfin-dirs-v2",
 
 	Depend => Exec["comfyui-dirs-v1"],
 }

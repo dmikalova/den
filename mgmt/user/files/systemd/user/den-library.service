@@ -1,0 +1,14 @@
+[Unit]
+Description=Sort the downloads for Jellyfin
+RequiresMountsFor=/srv/cache /mnt/storage
+ConditionPathExists=/run/den-env/jellyfin.env
+
+[Service]
+Type=oneshot
+# The Jellyfin login, which den-user-env.service writes.
+EnvironmentFile=/run/den-env/jellyfin.env
+ExecStart=/usr/local/bin/den library -franchises %h/.local/share/den/franchises.txt
+# The timer runs often. Keep its start and stop lines out of the journal.
+LogLevelMax=notice
+SyslogLevel=notice
+TimeoutStartSec=1500

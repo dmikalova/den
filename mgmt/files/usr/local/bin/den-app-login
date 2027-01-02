@@ -98,11 +98,19 @@ jellyfin() {
     echo "den-app-login: the Jellyfin login is not the one in the secrets path; see docs/jellyfin.md" >&2
     return 0
   fi
-  if [[ $(jellyfin_api /Library/VirtualFolders | jq length) == 0 ]]; then
-    # No collection type is a mixed library, for movies and episodes.
-    jellyfin_api '/Library/VirtualFolders?name=Downloads&paths=/media/downloads&refreshLibrary=true' \
-      --json '{"LibraryOptions": {"EnableRealtimeMonitor": true, "SaveSubtitlesWithMedia": false}}'
+  folders=$(jellyfin_api /Library/VirtualFolders | jq -c '[.[].Name]')
+  if [[ $(jq 'index("All Videos")' <<<"$folders") == null ]]; then
+    # No collection type is a mixed library, for movies and episodes. den
+    # library scans it, after it makes the links.
+    jellyfin_api '/Library/VirtualFolders?name=All%20Videos&paths=/media/library&refreshLibrary=false' \
+      --json '{"LibraryOptions": {"EnableRealtimeMonitor": true, "SaveSubtitlesWithMedia": false, "AutomaticallyAddToCollection": true}}'
     echo "den-app-login: made the Jellyfin library"
+  fi
+  # The library of the raw downloads, from before den sorted them. This does
+  # not touch the files.
+  if [[ $(jq 'index("Downloads")' <<<"$folders") != null ]]; then
+    jellyfin_api '/Library/VirtualFolders?name=Downloads&refreshLibrary=false' -X DELETE
+    echo "den-app-login: removed the Jellyfin library of the raw downloads"
   fi
   # The media is read-only, so a subtitle download must go to /config.
   folders=$(jellyfin_api /Library/VirtualFolders | jq -c '.[] | select(.LibraryOptions.SaveSubtitlesWithMedia)

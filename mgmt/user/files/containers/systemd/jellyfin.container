@@ -27,6 +27,8 @@ Volume=/srv/cache/jellyfin:/cache:U
 # Read-only, because rTorrent seeds these files. They must be world-readable,
 # because Jellyfin does not own them.
 Volume=/mnt/storage/rtorrent/complete:/media/downloads:ro
+# The library. It has links to the downloads, which den library makes.
+Volume=/srv/cache/jellyfin-library/videos:/media/library:ro
 Environment=JELLYFIN_PublishedServerUrl=https://jellyfin.den.mklv.tech
 # Loopback only. Caddy publishes it on the tailnet.
 PublishPort=127.0.0.1:8096:8096
