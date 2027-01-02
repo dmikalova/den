@@ -44,7 +44,13 @@ The crawler also writes each new deck to the `deck_delta` table, so the site
 shows it before the next snapshot. An instance applies about one day of rows
 at boot. A failed build waits for the next run, so the rows of two days wait
 for the prune and the next boot. The same holds for a failed language publish.
-On 2026-12-31 one day of segments was 25 objects and 52 KiB. A row has only a sequence number. The
+The crawler writes about 21,000 rows each day (sequence 452,548 to 474,820
+between 2026-12-31 22:37Z and 2027-01-02 00:01Z). The boot of revision
+`keyforge-decks-00378` on 2027-01-01 applied 15,218 rows in 22 seconds (10.5
+seconds to read, 11.9 to apply), so one day takes about 30 seconds and two
+days about a minute. The limit is the 2 minutes of `applyTimeout`.
+
+A row has only a sequence number. The
 decks of one write are one segment object in
 `gs://mklv-keyforge-data/decks/delta` (`KFDATA_DELTA_URL`), so the site takes
 the decks from the bucket and not from the database. The index build deletes
