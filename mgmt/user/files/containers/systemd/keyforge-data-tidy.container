@@ -28,9 +28,10 @@ Environment=GOMEMLIMIT=6GiB
 # Each day at 04:00 UTC (amendment of 2026-12-31 in ADR 0002 of keyforge-data):
 # copy the settled crawls of gs://mklv-keyforge-cards/raw/mv-live into the raw
 # store, and compact the raw store.
-# -dry-run: the job only counts and logs what it would do. The user decides
-# when it stops: then replace it with -delete -compact (T-109).
-Exec=tidy -every 24h -at 04:00 -live-dir /data/live -dry-run
+# Live since 2027-01-02, after the user's yes (T-109): -delete removes a folded
+# crawl from the bucket after a size and CRC32C check, -compact rewrites the
+# settled crawls. For a dry run that writes nothing, add -dry-run.
+Exec=tidy -every 24h -at 04:00 -live-dir /data/live -delete -compact
 Tmpfs=/tmp:rw,nosuid,nodev,size=64m
 
 [Service]

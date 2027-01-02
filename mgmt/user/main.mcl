@@ -448,12 +448,12 @@ exec "keyforge-data-dates-v2" {
 
 # Start the tidy quadlet without a quadlets sentinel bump, for the same
 # reason. Bump this sentinel for a change to the file of this quadlet alone.
-exec "keyforge-data-tidy-v1" {
+exec "keyforge-data-tidy-v2" {
 	Meta:retry => 3,
 	Meta:delay => 15000,
-	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-tidy.service || true; systemctl --user restart keyforge-data-tidy.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-tidy-v* && touch /home/dmikalova/.local/state/den/keyforge-data-tidy-v1",
+	cmd => "export XDG_RUNTIME_DIR=/run/user/$(id -u) && systemctl --user daemon-reload && if [ -f /run/den-env/keyforge-data.env ]; then systemctl --user reset-failed keyforge-data-tidy.service || true; systemctl --user restart keyforge-data-tidy.service; fi && mkdir -p /home/dmikalova/.local/state/den && rm -f /home/dmikalova/.local/state/den/keyforge-data-tidy-v* && touch /home/dmikalova/.local/state/den/keyforge-data-tidy-v2",
 	shell => "/bin/bash",
-	creates => "/home/dmikalova/.local/state/den/keyforge-data-tidy-v1",
+	creates => "/home/dmikalova/.local/state/den/keyforge-data-tidy-v2",
 
 	Depend => Exec["quadlets-v43"],
 }

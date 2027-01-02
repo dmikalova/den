@@ -124,8 +124,7 @@ tasks.mklv.tech (the project `keyforge/data`).
   is a feed place and a Master Vault record for every deck, which takes 6
   months or more.
 - The fold of the records of data.keyforge.cards and the compaction run in
-  the `keyforge-data-tidy` quadlet (see below). They are in a dry run until
-  the user says to stop it (T-109).
+  the `keyforge-data-tidy` quadlet (see below). They run live since 2027-01-02 (T-109).
 - The dates job writes `progress.csv` to the private data bucket.
 - den runs alone, with no relay in another region.
 
@@ -229,9 +228,9 @@ keyforge-data). Each day it does two things:
 
 The raw store is backed up, but the compaction is one-way: there is no undo
 except the backup and the bucket copy (which the hourly push changes).
-The quadlet starts with `-dry-run`: it logs the numbers and writes nothing. The
-live run is `-delete -compact` in place of `-dry-run`. Switch after the local
-proof of T-109 and the user's yes.
+Since 2027-01-02 the quadlet runs live (`-delete -compact`), after the proof in T-109:
+the index and the dates were the same before and after on a copy of the store. Add
+`-dry-run` to count only.
 
 Logs: `journalctl --user -u keyforge-data-tidy`, or
 `~/.cache/den-logs/keyforge-data-tidy.log` in the Paseo container. The
